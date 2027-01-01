@@ -1,7 +1,7 @@
 # マイページの「ToDo」「目標」欄に渡すデータ（画面表示と、追加後の書き換えの両方で使う）
 module MypageHelper
   GOAL_BLOCKS = {
-    "monthly" => { title: "1ヶ月の目標", placeholder: "例：練習日記を20日書く" },
+    "monthly" => { title: "1ヶ月の目標", placeholder: "例：日記を20日書く" },
     "big" => { title: "目標", placeholder: "例：夏の大会でレギュラーになる" },
     "skill" => { title: "できるようになりたいこと", placeholder: "例：逆シングルで確実に捕る" }
   }.freeze

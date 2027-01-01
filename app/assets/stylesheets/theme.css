@@ -1174,24 +1174,17 @@ fieldset { min-width: 0; }
 .pm-card.is-clickable { cursor: pointer; }
 .pm-team-wide { width: 100%; }
 
-/* ---------- 日記の一覧：広い画面では横に並べて画面全体を使う ---------- */
-.pm-feed { max-width: none; align-items: start; }
-@media (min-width: 1100px) {
-  .pm-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .pm-feed > .pm-feed-more, .pm-feed-more > .pm-feed-more {
-    grid-column: 1 / -1; grid-template-columns: subgrid; gap: 18px; align-items: start;
-  }
-  .pm-feed-more > .pm-feed-loading { grid-column: 1 / -1; }
-}
-@media (min-width: 1600px) {
-  .pm-feed { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-/* プロフィールの横に日記があるページは、横幅が狭い分だけ列を減らす */
-@media (min-width: 1100px) and (max-width: 1259px) { .pm-profile-main .pm-feed { grid-template-columns: minmax(0, 1fr); } }
-@media (min-width: 1260px) { .pm-profile-main .pm-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1800px) { .pm-profile-main .pm-feed { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* ---------- 日記の一覧：1列のまま、広い画面では幅を広げて余白を減らす ---------- */
+.pm-feed { max-width: none; align-items: start; gap: 16px; }
+/* 日記のページは、見出し・切り替え・一覧を同じ幅の1列にそろえる */
+.pm-page.pm-page-feed { max-width: 960px; }
+.pm-page-feed > .pm-feed { margin: 0; }
+.pm-profile-main .pm-feed, .pm-team-wide .pm-feed { max-width: 960px; margin: 0; }
+/* 写真・動画が大きくなりすぎないようにする */
+.pm-post-media { max-height: 560px; overflow: hidden; }
 @media (min-width: 992px) { .pm-profile { grid-template-columns: 300px 1fr; } }
 /* スマホでは左右の余白を少し詰める */
 @media (max-width: 575px) { .pm-page { padding-left: 10px; padding-right: 10px; } .pm-team-tabs { margin: 0 -10px 18px; padding: 0 10px; } }
 /* タブが少ないとき（メンバー以外が見るチームのページ）は左に寄せる */
 .pm-team-tabs:not(:has(> :nth-child(4))) { justify-content: flex-start; gap: 8px; }
+.pm-react:not(:has(*)) { display: none; }
