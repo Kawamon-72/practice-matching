@@ -946,3 +946,6 @@ fieldset { min-width: 0; }
   .pm-list-item.wrap-sm > form.button_to { width: 100%; padding-left: 56px; }
 }
 .pm-block-sub { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); }
+.pm-post.is-clickable { cursor: pointer; }
+.pm-post.is-clickable:hover { border-color: var(--ink); }
+.pm-post.is-clickable :is(a, button, video) { cursor: pointer; }
