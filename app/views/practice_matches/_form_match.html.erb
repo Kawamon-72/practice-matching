@@ -2,6 +2,21 @@
   <%= render "shared/form_errors", record: @practice_match %>
 
   <div class="pm-form-grid cols-2">
+    <% staff_teams = current_user.staff_teams.order(:name).to_a %>
+    <% if staff_teams.any? %>
+      <fieldset class="span-2">
+        <legend class="form-label">だれとして募集しますか</legend>
+        <div class="pm-choice is-wrap">
+          <%= f.radio_button :team_id, "", checked: @practice_match.team_id.blank?, id: "pm_host_self" %>
+          <label for="pm_host_self"><i class="fas fa-user"></i> 個人（<%= current_user.display_name %>）</label>
+          <% staff_teams.each do |t| %>
+            <%= f.radio_button :team_id, t.id, checked: @practice_match.team_id == t.id, id: "pm_host_team_#{t.id}" %>
+            <label for="pm_host_team_<%= t.id %>"><i class="fas fa-users"></i> チーム：<%= t.name %></label>
+          <% end %>
+        </div>
+        <p class="pm-hint">チームで募集すると、チームの管理者・監督も相手とのチャットに入れます。試合が決まるとチームの予定に自動で入ります。</p>
+      </fieldset>
+    <% end %>
     <div>
       <%= f.label :schedule, "試合日", class: "form-label" %>
       <%= f.date_field :schedule, class: "form-control" %>

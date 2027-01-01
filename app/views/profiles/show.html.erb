@@ -4,11 +4,19 @@
 <main class="pm-page">
   <div class="pm-profile">
     <aside class="pm-panel pm-profile-card">
-      <% if profile.avatar.present? %>
-        <%= image_tag profile.avatar.url, class: "pm-avatar", alt: "#{profile.name}の画像" %>
-      <% else %>
-        <span class="pm-avatar" aria-hidden="true"><%= profile.name.to_s.first.presence || "?" %></span>
+      <%# 写真を押すと、その場で選んで変更できる %>
+      <%= form_with model: profile, url: profile_path, method: :patch, class: "pm-photo-form", multipart: true do |f| %>
+        <label class="pm-photo-pick is-round" title="プロフィール画像を変更">
+          <% if profile.avatar.present? %>
+            <%= image_tag profile.avatar.url, class: "pm-avatar", alt: "#{profile.name}の画像" %>
+          <% else %>
+            <span class="pm-avatar" aria-hidden="true"><%= profile.name.to_s.first.presence || "?" %></span>
+          <% end %>
+          <span class="pm-photo-badge" aria-hidden="true"><i class="fas fa-camera"></i></span>
+          <%= f.file_field :avatar, accept: "image/*", class: "visually-hidden", onchange: "this.form.requestSubmit()", aria: { label: "プロフィール画像を変更" } %>
+        </label>
       <% end %>
+      <p class="pm-hint mt-1 mb-0">画像を押すと変更できます</p>
       <h1><%= profile.name.presence || "名前未設定" %></h1>
       <% sports = profile.sports_tags.map(&:name) %>
       <% genres = profile.genre_generation_tags.map(&:name) %>

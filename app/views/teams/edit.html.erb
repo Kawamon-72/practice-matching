@@ -1,0 +1,16 @@
+<% content_for :title, "チーム情報の編集｜Practice Matching" %>
+<main class="pm-page">
+  <div class="pm-form-page">
+    <%= link_to "＜", team_path(@team), class: "pm-back pm-back-icon", aria: { label: "チームに戻る" } %>
+    <div class="pm-panel">
+      <div class="pm-panel-head">
+        <h1 class="pm-title">チーム情報の編集</h1>
+      </div>
+      <%= render "form" %>
+    </div>
+    <div class="pm-danger-zone">
+      <%= button_to "チームを削除する", team_path(@team), method: :delete, class: "btn btn-outline-danger",
+                    form: { data: { turbo_confirm: "「#{@team.name}」を削除します。予定・振り返り・お知らせ・チャットもすべて消えます。よろしいですか？" } } %>
+    </div>
+  </div>
+</main>

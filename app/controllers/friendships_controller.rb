@@ -47,6 +47,6 @@ class FriendshipsController < ApplicationController
   private
 
   def redirect_back_or(user, flash_hash)
-    redirect_back fallback_location: user_path(user), status: :see_other, **flash_hash
+    redirect_back_to user_path(user), **flash_hash
   end
 end

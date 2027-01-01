@@ -9,6 +9,24 @@
   </div>
 
   <div class="pm-narrow pm-narrow-left">
+    <% if @team_rooms.any? %>
+      <section class="pm-user-section">
+        <h2>チーム</h2>
+        <div class="pm-list">
+          <% @team_rooms.each do |room| %>
+            <%= link_to chat_room_path(room), class: "pm-list-item" do %>
+              <%= team_mark(room.team) %>
+              <span class="pm-list-body">
+                <span class="pm-list-title d-block"><%= room.team.name %></span>
+                <span class="pm-list-time d-block">メンバー全員のグループチャット</span>
+              </span>
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            <% end %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
     <section class="pm-user-section">
       <h2>友達</h2>
       <% if @friend_rooms.any? %>
@@ -39,7 +57,7 @@
             <%= link_to chat_room_path(chat_room), class: "pm-list-item" do %>
               <span class="pm-list-icon"><i class="fas fa-comments"></i></span>
               <span class="pm-list-body">
-                <span class="pm-list-title d-block"><%= match.user.display_name %> の募集</span>
+                <span class="pm-list-title d-block"><%= match.host_name %> の募集</span>
                 <span class="pm-list-time d-block">
                   <%= match.schedule ? match.schedule.strftime("%Y/%m/%d") : "日程未定" %>
                   <% if match.place.present? %>／<%= match.place %><% end %>

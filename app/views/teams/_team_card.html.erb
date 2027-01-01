@@ -1,0 +1,12 @@
+<%# locals: team %>
+<%= link_to team_path(team), class: "pm-team-card" do %>
+  <%= team_mark(team) %>
+  <span class="pm-team-card-text">
+    <span class="pm-team-card-name"><%= team.name %></span>
+    <span class="pm-user-meta"><%= [team.sport, team.location, "#{team.active_memberships.size}人"].compact_blank.join("／") %></span>
+  </span>
+  <% if (m = local_assigns[:membership]) && m.unread_count.positive? %>
+    <span class="pm-dot is-inline" aria-label="新着<%= m.unread_count %>件"><%= m.unread_count %></span>
+  <% end %>
+  <i class="fas fa-chevron-right" aria-hidden="true"></i>
+<% end %>

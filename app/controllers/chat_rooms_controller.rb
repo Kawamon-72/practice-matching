@@ -3,10 +3,15 @@ class ChatRoomsController < ApplicationController
 
   def index
     # マッチングした練習試合のチャット（自分の募集／応募した募集）
+    staff_team_ids = current_user.staff_teams.pluck(:id)
     match_ids = PracticeMatch.where(user_id: current_user.id).pluck(:id) +
-                current_user.user_practice_matches.pluck(:practice_match_id)
+                current_user.user_practice_matches.pluck(:practice_match_id) +
+                PracticeMatch.where(team_id: staff_team_ids).pluck(:id) +
+                UserPracticeMatch.where(team_id: staff_team_ids).pluck(:practice_match_id)
     @match_rooms = ChatRoom.where(practice_match_id: match_ids.uniq)
-                           .includes(practice_match: { user: :profile }).order(updated_at: :desc)
+                           .includes(practice_match: [:team, { user: :profile }]).order(updated_at: :desc)
+    # チームのグループチャット（所属チームの分。まだなければ作る）
+    @team_rooms = current_user.teams.order(:name).map(&:chat_room!)
     # 友達とのチャット
     @friend_rooms = current_user.chat_rooms.where(practice_match_id: nil)
                                 .includes(users: :profile).order(updated_at: :desc)
@@ -16,7 +21,7 @@ class ChatRoomsController < ApplicationController
   # マッチングした練習試合のチャットを開く
   def find_or_create
     practice_match = PracticeMatch.find(params[:practice_match_id])
-    unless practice_match.user_id == current_user.id || practice_match.user_practice_matches.exists?(user_id: current_user.id)
+    unless practice_match.participant?(current_user)
       return redirect_to(chat_rooms_path, alert: "マッチングした相手とだけチャットできます。")
     end
 

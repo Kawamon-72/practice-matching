@@ -1,0 +1,45 @@
+<%# locals: current — チームのページ共通の見出しと切り替え %>
+<div class="pm-team-head">
+  <%= link_to "＜", teams_path, class: "pm-back pm-back-icon", aria: { label: "チーム一覧に戻る" } %>
+  <% if @team.admin?(current_user) %>
+    <%# 管理者は写真を押すとその場で変更できる %>
+    <%= form_with model: @team, url: team_path(@team), method: :patch, class: "pm-photo-form", multipart: true do |f| %>
+      <label class="pm-photo-pick" title="チームの写真を変更">
+        <%= team_mark(@team, size: "lg") %>
+        <span class="pm-photo-badge" aria-hidden="true"><i class="fas fa-camera"></i></span>
+        <%= f.file_field :image, accept: "image/*", class: "visually-hidden", onchange: "this.form.requestSubmit()", aria: { label: "チームの写真を変更" } %>
+      </label>
+    <% end %>
+  <% else %>
+    <%= team_mark(@team, size: "lg") %>
+  <% end %>
+  <div class="pm-team-head-text">
+    <h1 class="pm-title"><%= @team.name %></h1>
+    <p class="pm-sub">
+      <%= [@team.sport, @team.location, "メンバー#{@team.memberships.active.count}人"].compact_blank.join("／") %>
+      <% if @membership&.active? %><span class="pm-role is-<%= @membership.role %>"><%= @membership.role_label %></span><% end %>
+    </p>
+  </div>
+  <% if @team.admin?(current_user) %>
+    <%= link_to edit_team_path(@team), class: "btn btn-outline-primary btn-sm pm-team-edit", aria: { label: "チーム情報を編集" } do %><i class="fas fa-pen"></i><span class="d-none d-md-inline"> 編集</span><% end %>
+  <% end %>
+</div>
+<% if !@membership&.active? %>
+  <nav class="pm-team-tabs" aria-label="チームのメニュー">
+    <%= link_to team_path(@team), class: ("is-active" if current == :schedule) do %><i class="fas fa-info-circle"></i>チーム紹介<% end %>
+    <%= link_to team_posts_path(@team), class: ("is-active" if current == :posts) do %><i class="fas fa-camera-retro"></i>投稿<% end %>
+  </nav>
+<% else %>
+  <nav class="pm-team-tabs" aria-label="チームのメニュー">
+    <% unread = { schedule: (current == :schedule ? 0 : @membership.unread_events_count),
+                  news: (current == :news ? 0 : @membership.unread_announcements_count) } %>
+    <% { schedule: ["予定", team_path(@team), "fa-calendar-alt"],
+         posts: ["投稿", team_posts_path(@team), "fa-camera-retro"],
+         reviews: ["振り返り", reviews_team_path(@team), "fa-clipboard-check"],
+         news: ["お知らせ", team_announcements_path(@team), "fa-bullhorn"],
+         members: ["メンバー", members_team_path(@team), "fa-users"] }.each do |key, (label, path, icon)| %>
+      <%= link_to path, class: ("is-active" if current == key), aria: { current: (current == key ? "page" : nil) } do %><i class="fas <%= icon %>"></i><%= label %><% if unread[key].to_i.positive? %><span class="pm-dot is-inline" aria-label="新着<%= unread[key] %>件"><%= unread[key] %></span><% end %><% end %>
+    <% end %>
+    <%= button_to chat_team_path(@team), form_class: "pm-team-tab-form" do %><i class="fas fa-comments"></i>チャット<% end %>
+  </nav>
+<% end %>

@@ -14,8 +14,8 @@ module DiaryReactable
     return if action_name == "destroy"
     return if @diary.reactable_by?(current_user)
 
-    redirect_back fallback_location: diaries_path, status: :see_other,
-                  alert: "この日記にはいいね・リポストできません。"
+    redirect_back_to diaries_path,
+                     alert: "この日記にはいいね・リポストできません。"
   end
 
   # ボタンの部分だけ差し替える（同じ日記が画面に複数あっても全部更新）
@@ -25,7 +25,7 @@ module DiaryReactable
         render turbo_stream: turbo_stream.replace_all(".pm-react-d#{@diary.id}",
                                                       partial: "diaries/reactions", locals: { diary: @diary.reload })
       end
-      format.html { redirect_back fallback_location: diary_path(@diary), status: :see_other, **flash_hash }
+      format.html { redirect_back_to diary_path(@diary), **flash_hash }
     end
   end
 end

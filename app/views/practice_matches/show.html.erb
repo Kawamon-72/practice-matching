@@ -1,9 +1,11 @@
 <% profile = @practice_match.user&.profile %>
-<% team_name = profile&.name.presence || "名前未設定" %>
+<% team_name = @practice_match.host_name %>
 <% content_for :title, "#{team_name}の練習試合募集" %>
 <% owner = current_user && @practice_match.user_id == current_user.id %>
+<% own_team = current_user && @practice_match.team&.member?(current_user) %>
+<% apply_teams = current_user ? current_user.staff_teams.where.not(id: @practice_match.team_id).order(:name).to_a : [] %>
 
-<main class="pm-page <%= 'pm-has-apply-bar' if logged_in? && !owner %>">
+<main class="pm-page <%= 'pm-has-apply-bar' if logged_in? && !owner && !own_team %>">
   <%= link_to "＜ 募集一覧に戻る", practice_matches_path, class: "pm-back" %>
 
   <div class="pm-detail">
@@ -12,7 +14,8 @@
     <div class="pm-ticket-head">
       <%= match_scoreboard(@practice_match.schedule) %>
       <div class="pm-ticket-main">
-        <h1><%= team_name %></h1>
+        <h1><%= team_name %><% if @practice_match.team %> <span class="pm-team-badge"><i class="fas fa-users"></i> チーム</span><% end %></h1>
+        <% if @practice_match.team %><p class="pm-sub">募集した人：<%= link_to @practice_match.user.display_name, user_path(@practice_match.user) %></p><% end %>
         <% sports = profile&.sports_tags.to_a.map(&:name) %>
         <% genres = profile&.genre_generation_tags.to_a.map(&:name) %>
         <% if sports.present? || genres.present? %>
@@ -50,9 +53,28 @@
       <%= link_to "募集を編集する", edit_practice_match_path(@practice_match), class: "btn btn-ink" %>
       <%= button_to "削除", @practice_match, method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: "本当に削除しますか？" } } %>
     </div>
+  <% elsif own_team %>
+    <div class="pm-detail-actions">
+      <p class="pm-sub"><i class="fas fa-users"></i> 自分のチーム（<%= link_to @practice_match.team.name, team_path(@practice_match.team) %>）の募集です。</p>
+    </div>
   <% elsif logged_in? %>
-    <div class="pm-detail-actions pm-apply-bar">
-      <%= button_to "この募集に応募する", practice_match_likes_path(practice_match_id: @practice_match.id), method: :post, class: "btn btn-primary btn-lg-wide" %>
+    <div class="pm-detail-actions pm-apply-bar" id="apply">
+      <%= form_with url: practice_match_likes_path(practice_match_id: @practice_match.id), method: :post, class: "pm-apply-form" do %>
+        <% if apply_teams.any? %>
+          <fieldset class="pm-apply-as">
+            <legend class="form-label">だれとして応募しますか</legend>
+            <div class="pm-choice is-wrap">
+              <%= radio_button_tag :team_id, "", true, id: "apply_self" %>
+              <label for="apply_self"><i class="fas fa-user"></i> 個人</label>
+              <% apply_teams.each do |t| %>
+                <%= radio_button_tag :team_id, t.id, false, id: "apply_team_#{t.id}" %>
+                <label for="apply_team_<%= t.id %>"><i class="fas fa-users"></i> チーム：<%= t.name %></label>
+              <% end %>
+            </div>
+          </fieldset>
+        <% end %>
+        <%= button_tag "この募集に応募する", type: "submit", class: "btn btn-primary btn-lg-wide" %>
+      <% end %>
     </div>
   <% else %>
     <div class="pm-detail-actions">

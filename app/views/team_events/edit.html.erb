@@ -1,0 +1,14 @@
+<% content_for :title, "予定を編集｜#{@team.name}" %>
+<main class="pm-page">
+  <div class="pm-form-page">
+    <%= link_to "＜", team_event_path(@team, @event), class: "pm-back pm-back-icon", aria: { label: "予定に戻る" } %>
+    <div class="pm-panel">
+      <div class="pm-panel-head"><h1 class="pm-title">予定を編集</h1></div>
+      <%= render "form" %>
+    </div>
+    <div class="pm-danger-zone">
+      <%= button_to "この予定を削除する", team_event_path(@team, @event), method: :delete, class: "btn btn-outline-danger",
+                    form: { data: { turbo_confirm: "この予定を削除します。出欠と振り返りも消えます。よろしいですか？" } } %>
+    </div>
+  </div>
+</main>

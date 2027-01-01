@@ -21,6 +21,9 @@ class UsersController < ApplicationController
     return redirect_to(profile_path) if @user == current_user
 
     @friendship = current_user.friendship_with(@user)
+    # チームのメンバー一覧などから来たときは、チームに戻るボタンを出す
+    @from_team = Team.find_by(id: params[:team_id]) if params[:team_id].present?
+    @from_team = nil unless @from_team&.member?(current_user)
     @hidden = @user.locked? && !current_user.friend_with?(@user)
     @page = @hidden ? DiaryFeed::Page.new([], nil) : DiaryFeed.new(current_user, cursor: params[:cursor]).of(@user)
     render partial: "diaries/feed_frame", locals: { page: @page } if turbo_frame_request?

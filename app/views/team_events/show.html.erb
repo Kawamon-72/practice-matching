@@ -1,0 +1,119 @@
+<% content_for :title, "#{@event.title}｜#{@team.name}" %>
+<% staff_ids = @roles.select { |_, r| r.in?(%w[admin coach]) }.keys %>
+<% by_status = @attendances.group_by(&:status) %>
+<% answered = @attendances.map(&:user_id) %>
+<% no_answer = @members.reject { |u| answered.include?(u.id) } %>
+
+<main class="pm-page">
+  <div class="pm-narrow">
+    <div class="pm-event-top">
+      <%= link_to "＜", team_path(@team), class: "pm-back pm-back-icon", aria: { label: "#{@team.name}に戻る" } %>
+      <%= link_to @team.name, team_path(@team), class: "pm-event-team" %>
+    </div>
+
+    <article class="pm-ticket pm-event-ticket">
+      <div class="pm-ticket-head">
+        <%= match_scoreboard(@event.starts_on) %>
+        <div class="pm-ticket-main">
+          <span class="pm-kind is-<%= @event.kind %>"><%= @event.kind_label %></span>
+          <h1><%= @event.title %></h1>
+        </div>
+      </div>
+      <div class="pm-ticket-body">
+        <dl class="pm-info">
+          <dt>日時</dt>
+          <dd><%= l(@event.starts_on, format: :long) %>（<%= PracticeMatchesHelper::WDAYS[@event.starts_on.wday] %>）<%= " #{@event.start_time.strftime('%-H:%M')}〜" if @event.start_time %></dd>
+          <dt>場所</dt>
+          <dd><%= @event.place.presence || "未定" %></dd>
+          <% if @event.practice_match %>
+            <dt>練習試合</dt>
+            <dd>
+              <%= link_to "募集の詳細を見る", practice_match_path(@event.practice_match) %>
+              <% if @event.practice_match.participant?(current_user) %>
+                <%= form_with url: find_or_create_chat_rooms_path, method: :post, class: "d-inline-block ms-2" do %>
+                  <%= hidden_field_tag :practice_match_id, @event.practice_match_id %>
+                  <%= button_tag type: "submit", class: "btn btn-ink btn-sm" do %><i class="fas fa-comments"></i> 相手とチャット<% end %>
+                <% end %>
+              <% end %>
+            </dd>
+          <% end %>
+        </dl>
+        <% if @event.note.present? %><div class="pm-remarks"><%= simple_format(@event.note) %></div><% end %>
+        <% if @team.staff?(current_user) %>
+          <div class="pm-detail-actions"><%= link_to "予定を編集", edit_team_event_path(@team, @event), class: "btn btn-outline-primary btn-sm" %></div>
+        <% end %>
+      </div>
+    </article>
+
+    <%# ---- 出欠 ---- %>
+    <section class="pm-panel pm-block pm-attend" id="attendance">
+      <div class="pm-block-head">
+        <h2>出欠</h2>
+        <span class="pm-block-sub">参加 <%= by_status["attend"]&.size.to_i %>／不参加 <%= by_status["absent"]&.size.to_i %>／未定 <%= by_status["undecided"]&.size.to_i %>／未回答 <%= no_answer.size %></span>
+      </div>
+      <% unless @event.past? %>
+        <%= form_with url: team_event_attendance_path(@team, @event), method: :patch, scope: :team_event_attendance, class: "pm-attend-form" do |f| %>
+          <div class="pm-attend-choice" role="radiogroup" aria-label="あなたの出欠">
+            <% TeamEventAttendance::STATUS_LABELS.each do |value, label| %>
+              <%= f.radio_button :status, value, checked: @my_attendance&.status == value, required: true, id: "att_#{value}" %>
+              <label for="att_<%= value %>" class="is-<%= value %>"><%= label %></label>
+            <% end %>
+          </div>
+          <div class="pm-attend-comment">
+            <%= f.text_field :comment, value: @my_attendance&.comment, class: "form-control", maxlength: 100, placeholder: "ひとこと（任意）例：30分遅れます", aria: { label: "ひとこと" } %>
+            <%= f.submit (@my_attendance ? "出欠を変更" : "出欠を送る"), class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      <% end %>
+      <div class="pm-attend-lists">
+        <% TeamEventAttendance::STATUS_LABELS.each do |value, label| %>
+          <% list = by_status[value].to_a %>
+          <div class="pm-attend-col is-<%= value %>">
+            <h3><%= label %> <span><%= list.size %></span></h3>
+            <% if list.any? %>
+              <ul><% list.each do |a| %><li><%= a.user.display_name %><% if a.comment.present? %><small><%= a.comment %></small><% end %></li><% end %></ul>
+            <% else %><p>—</p><% end %>
+          </div>
+        <% end %>
+        <div class="pm-attend-col is-none">
+          <h3>未回答 <span><%= no_answer.size %></span></h3>
+          <% if no_answer.any? %><ul><% no_answer.each do |u| %><li><%= u.display_name %></li><% end %></ul><% else %><p>—</p><% end %>
+        </div>
+      </div>
+    </section>
+
+    <%# ---- 振り返り ---- %>
+    <section class="pm-panel pm-block pm-reviews" id="reviews">
+      <div class="pm-block-head">
+        <h2>振り返り</h2>
+        <span class="pm-block-sub">監督・コーチもメンバーも書き込めます</span>
+      </div>
+      <% if @reviews.any? %>
+        <ol class="pm-review-list">
+          <% @reviews.each do |r| %>
+            <% coach = staff_ids.include?(r.user_id) && @roles[r.user_id] == "coach" %>
+            <li class="pm-review <%= 'is-coach' if coach %>">
+              <div class="pm-review-head">
+                <%= link_to r.user.display_name, user_path(r.user, team_id: @team.id), class: "fw-bold" %>
+                <% if @roles[r.user_id] %><span class="pm-role is-<%= @roles[r.user_id] %>"><%= TeamMembership::ROLE_LABELS[@roles[r.user_id]] %></span><% end %>
+                <span class="pm-list-time"><%= l(r.created_at, format: "%-m/%-d %H:%M") %></span>
+                <% if r.user_id == current_user.id || @team.admin?(current_user) %>
+                  <%= button_to team_event_review_path(@team, @event, r), method: :delete, class: "pm-review-del", aria: { label: "この振り返りを削除" },
+                                form: { data: { turbo_confirm: "この振り返りを削除しますか？" } } do %><i class="fas fa-trash-alt"></i><% end %>
+                <% end %>
+              </div>
+              <p><%= r.content %></p>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="pm-sub">まだ振り返りはありません。<%= @event.past? ? "良かった点・課題・次の練習でやることを書き込みましょう。" : "終わったあとに、良かった点や課題を書き込みましょう。" %></p>
+      <% end %>
+      <%= form_with model: @review, url: team_event_reviews_path(@team, @event), scope: :team_event_review, class: "pm-review-form" do |f| %>
+        <%= f.text_area :content, class: "form-control", rows: 3, maxlength: 2000, required: true,
+                        placeholder: "例：カバーリングの声が出ていた。次は中継プレーを重点的に練習する。", aria: { label: "振り返り" } %>
+        <%= f.submit "振り返りを書き込む", class: "btn btn-primary" %>
+      <% end %>
+    </section>
+  </div>
+</main>

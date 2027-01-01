@@ -2,6 +2,11 @@
 <% content_for :title, "#{@user.display_name}｜Practice Matching" %>
 
 <main class="pm-page">
+  <% if @from_team %>
+    <%= link_to members_team_path(@from_team), class: "pm-back" do %>＜ <%= @from_team.name %> に戻る<% end %>
+  <% elsif params[:from] == "diaries" %>
+    <%= link_to "＜ 日記一覧に戻る", diaries_path, class: "pm-back" %>
+  <% end %>
   <div class="pm-profile">
     <aside class="pm-panel pm-profile-card">
       <% if p&.avatar.present? %>

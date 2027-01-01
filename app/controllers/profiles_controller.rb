@@ -48,6 +48,13 @@ class ProfilesController < ApplicationController
   # PATCH/PUT /profiles/1 or /profiles/1.json
   def update
     # タグの処理
+    # 画像だけを送ったとき（マイページで画像を押して変更）は、エラーならマイページに戻す
+    if params[:profile].keys == ["avatar"]
+      return redirect_to(profile_path, danger: "画像を変更できませんでした。#{@profile.errors.full_messages.first}") unless @profile.update(avatar: params[:profile][:avatar])
+
+      return redirect_to(profile_path, success: "プロフィール画像を変更しました。")
+    end
+
     genre_generation_name = params[:profile][:genre_generation_name]
     sports_tag_name = params[:profile][:sports_tags_name]
   
@@ -63,7 +70,8 @@ class ProfilesController < ApplicationController
         @profile.sports_tags << tag unless @profile.sports_tags.include?(tag)
       end
   
-      redirect_to profile_path, success: "プロフィールが更新されました。"
+      only_avatar = params[:profile].keys == ["avatar"]
+      redirect_to profile_path, success: (only_avatar ? "プロフィール画像を変更しました。" : "プロフィールが更新されました。")
     else
       flash.now['danger'] = 'プロフィールが更新されませんでした。'
       render :edit, status: :unprocessable_entity

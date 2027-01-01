@@ -1,0 +1,15 @@
+<%# locals: user, membership(任意) %>
+<% p = user.profile %>
+<%= link_to user_path(user, team_id: @team.id), class: "pm-user-main" do %>
+  <% if p&.avatar.present? %>
+    <%= image_tag p.avatar.url, class: "pm-avatar pm-avatar-s", alt: "" %>
+  <% else %>
+    <span class="pm-avatar pm-avatar-s" aria-hidden="true"><%= user.display_name.first %></span>
+  <% end %>
+  <span class="pm-user-text">
+    <span class="pm-user-name"><%= user.display_name %><% if user.id == current_user.id %> <small class="pm-count-s">（あなた）</small><% end %></span>
+    <% if local_assigns[:membership] %>
+      <span><span class="pm-role is-<%= membership.role %>"><%= membership.role_label %></span></span>
+    <% end %>
+  </span>
+<% end %>

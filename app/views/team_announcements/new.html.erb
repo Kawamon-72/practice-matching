@@ -1,0 +1,27 @@
+<% content_for :title, "お知らせを書く｜#{@team.name}" %>
+<main class="pm-page">
+  <div class="pm-form-page">
+    <%= link_to "＜", team_announcements_path(@team), class: "pm-back pm-back-icon", aria: { label: "お知らせに戻る" } %>
+    <div class="pm-panel">
+      <div class="pm-panel-head">
+        <h1 class="pm-title">お知らせを書く</h1>
+        <p class="pm-sub"><%= @team.name %> のメンバー全員に通知されます。</p>
+      </div>
+      <%= form_with model: @announcement, url: team_announcements_path(@team), scope: :team_announcement, class: "pm-fields" do |f| %>
+        <%= render "shared/form_errors", record: @announcement %>
+        <div>
+          <%= f.label :title, "タイトル", class: "form-label" %>
+          <%= f.text_field :title, class: "form-control", required: true, maxlength: 50, placeholder: "例：来週の練習場所が変わります" %>
+        </div>
+        <div>
+          <%= f.label :body, "本文（任意）", class: "form-label" %>
+          <%= f.text_area :body, class: "form-control", rows: 6, maxlength: 2000 %>
+        </div>
+        <div class="pm-form-actions">
+          <%= link_to "キャンセル", team_announcements_path(@team), class: "btn btn-outline-primary" %>
+          <%= f.submit "投稿してメンバーに知らせる", class: "btn btn-primary btn-lg-wide" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</main>

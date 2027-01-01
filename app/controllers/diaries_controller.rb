@@ -1,6 +1,6 @@
 class DiariesController < ApplicationController
-  before_action :set_diary, only: %i[show edit update destroy]
-  before_action :ensure_owner, only: %i[edit update destroy]
+  before_action :set_diary, only: %i[show edit update destroy visibility]
+  before_action :ensure_owner, only: %i[edit update destroy visibility]
 
   # みんなの日記（公開日記とリポストを新しい順に）
   def index
@@ -17,7 +17,14 @@ class DiariesController < ApplicationController
   def show
     return if @diary.viewable_by?(current_user)
 
-    redirect_to diaries_path, alert: "この日記は見られません（非公開か、鍵アカウントの日記です）。"
+    redirect_to diaries_path, alert: @diary.team_post? ? "この投稿はチームのメンバーだけが見られます。" : "この日記は見られません（非公開か、鍵アカウントの日記です）。"
+  end
+
+  # 公開・非公開をその場で切り替える
+  def visibility
+    @diary.update!(is_public: !@diary.is_public?)
+    message = @diary.is_public? ? "公開にしました。" : (@diary.team_post? ? "チームのメンバーだけに見える設定にしました。" : "自分だけに見える設定にしました。")
+    redirect_back_to diary_path(@diary), success: message
   end
 
   def new
@@ -61,7 +68,10 @@ class DiariesController < ApplicationController
   end
 
   def destroy
+    team = @diary.team
     @diary.destroy!
+    return redirect_to(team_posts_path(team), success: "投稿を削除しました。", status: :see_other) if team
+
     redirect_to mine_diaries_path, success: "日記を削除しました。", status: :see_other
   end
 
@@ -72,9 +82,9 @@ class DiariesController < ApplicationController
   end
 
   def ensure_owner
-    return if @diary.user_id == current_user.id
+    return if @diary.editable_by?(current_user)
 
-    redirect_to diaries_path, alert: "他の人の日記は編集・削除できません。"
+    redirect_to diaries_path, alert: "この日記は編集・削除できません。"
   end
 
   def diary_params

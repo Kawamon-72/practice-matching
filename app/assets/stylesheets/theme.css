@@ -200,7 +200,7 @@ a:hover { color: var(--ink); }
   background: var(--white);
   border-top: 2px solid var(--ink);
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .pm-tabbar a {
@@ -241,7 +241,7 @@ a:hover { color: var(--ink); }
 /* PCでも表示。広い画面では項目を中央にまとめる */
 @media (min-width: 768px) {
   .pm-tabbar {
-    grid-template-columns: repeat(6, minmax(0, 130px));
+    grid-template-columns: repeat(7, minmax(0, 120px));
     justify-content: center;
     gap: 8px;
   }
@@ -949,3 +949,249 @@ fieldset { min-width: 0; }
 .pm-post.is-clickable { cursor: pointer; }
 .pm-post.is-clickable:hover { border-color: var(--ink); }
 .pm-post.is-clickable :is(a, button, video) { cursor: pointer; }
+
+/* ==========================================================
+   チーム（グループ）
+   ========================================================== */
+/* チームの印：掲示板と同じ濃紺地に黄色の頭文字 */
+.pm-team-mark {
+  flex: none; width: 42px; height: 42px; border-radius: var(--radius-s);
+  display: grid; place-items: center;
+  background: var(--ink); color: var(--signal);
+  font-weight: 900; font-size: 1.15rem; line-height: 1;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+.pm-team-mark.is-lg { width: 60px; height: 60px; font-size: 1.7rem; border-radius: var(--radius-m); }
+
+.pm-team-list { display: grid; gap: 10px; }
+@media (min-width: 700px) { .pm-team-list { grid-template-columns: 1fr 1fr; } }
+.pm-team-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--white); border: 2px solid var(--line); border-radius: var(--radius-m);
+  padding: 12px 14px; text-decoration: none; min-width: 0;
+}
+.pm-team-card:hover { border-color: var(--ink); }
+.pm-team-card-text { flex: 1; min-width: 0; display: grid; }
+.pm-team-card-name { font-weight: 900; overflow-wrap: anywhere; }
+.pm-team-card > .fa-chevron-right, .pm-list-item > .fa-chevron-right { color: var(--ink-soft); }
+
+.pm-team-badge {
+  display: inline-flex; align-items: center; gap: 4px; vertical-align: middle;
+  font-size: 0.72rem; font-weight: 800; padding: 1px 8px; border-radius: 999px;
+  background: var(--signal); color: var(--ink);
+}
+
+/* チームのページの見出し */
+.pm-team-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.pm-team-head-text { flex: 1; min-width: 0; }
+.pm-team-head-text .pm-title { overflow-wrap: anywhere; }
+.pm-team-head-text .pm-sub { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.88rem; }
+.pm-team-edit { flex: none; }
+
+/* 役割のしるし */
+.pm-role {
+  display: inline-block; font-size: 0.7rem; font-weight: 800; line-height: 1.5;
+  padding: 0 8px; border-radius: 999px; border: 2px solid var(--ink); color: var(--ink); background: var(--white);
+}
+.pm-role.is-admin { background: var(--ink); color: var(--signal); }
+.pm-role.is-coach { background: var(--signal); border-color: var(--signal); }
+
+/* チーム内のメニュー（スマホでは横にスクロール） */
+.pm-team-tabs {
+  display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  border-bottom: 2px solid var(--ink); margin: 0 -16px 18px; padding: 0 16px;
+}
+.pm-team-tabs::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) { .pm-team-tabs { margin: 0 0 18px; padding: 0; } }
+.pm-team-tabs a, .pm-team-tabs button {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 12px; font-weight: 800; font-size: 0.9rem; white-space: nowrap;
+  color: var(--ink-soft); text-decoration: none; background: none; border: 0;
+  border-bottom: 4px solid transparent; margin-bottom: -2px;
+}
+.pm-team-tabs a:hover, .pm-team-tabs button:hover { color: var(--ink); }
+.pm-team-tabs a.is-active { color: var(--ink); border-bottom-color: var(--signal); }
+.pm-team-tab-form { margin: 0; display: flex; }
+
+.pm-team-news {
+  display: flex; align-items: center; gap: 12px; text-decoration: none;
+  background: #fffaf0; border: 2px solid var(--signal); border-radius: var(--radius-m);
+  padding: 12px 14px; margin-bottom: 4px;
+}
+.pm-team-news > .fa-bullhorn { color: var(--signal-dark); font-size: 1.2rem; }
+.pm-team-news > span { flex: 1; min-width: 0; }
+.pm-team-intro { display: grid; gap: 12px; justify-items: start; }
+.pm-team-intro .pm-intro { margin: 0; }
+.pm-danger-zone { margin-top: 24px; display: flex; justify-content: flex-end; }
+.pm-list-icon.is-team { background: var(--signal); color: var(--ink); }
+.pm-role-form { margin: 0; }
+.pm-role-form .form-select { width: auto; font-weight: 700; }
+
+/* 予定の一覧（左に日付の掲示板） */
+.pm-events { display: grid; gap: 10px; }
+.pm-event {
+  display: flex; align-items: stretch; gap: 0; text-decoration: none;
+  background: var(--white); border: 2px solid var(--line); border-radius: var(--radius-m); overflow: hidden;
+}
+.pm-event:hover { border-color: var(--ink); }
+.pm-event .pm-score { width: 68px; flex: none; padding: 8px 4px; }
+.pm-event .pm-score-day { font-size: 2rem; }
+.pm-event-body { flex: 1; min-width: 0; padding: 10px 12px; display: grid; gap: 4px; align-content: center; }
+.pm-event-title { font-weight: 900; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; overflow-wrap: anywhere; }
+.pm-event-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; }
+.pm-event > .fa-chevron-right { align-self: center; padding-right: 12px; color: var(--ink-soft); }
+.pm-event.is-past { background: var(--field); }
+.pm-kind.is-practice { background: var(--ink); }
+.pm-kind.is-game { background: var(--signal); color: var(--ink); }
+.pm-kind.is-other { background: var(--ink-soft); }
+.pm-att-count.is-attend { color: var(--turf); }
+.pm-att-count.is-absent { color: var(--danger); }
+.pm-att-mine { padding: 0 8px; border-radius: 999px; background: var(--field); color: var(--ink); }
+.pm-att-mine.is-none { background: var(--signal); }
+
+/* 予定の詳細 */
+.pm-event-top { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.pm-event-team { font-weight: 800; text-decoration: none; color: var(--ink-soft); }
+.pm-event-ticket { margin-bottom: 24px; }
+.pm-event-ticket .pm-ticket-main { justify-items: start; }
+.pm-event-ticket .pm-remarks { margin-top: 12px; }
+.pm-event-ticket .pm-detail-actions { margin-top: 12px; }
+.pm-attend, .pm-reviews { margin-bottom: 20px; }
+.pm-attend h2, .pm-reviews h2 { font-size: 1.1rem; font-weight: 900; margin: 0; }
+
+.pm-attend-form { display: grid; gap: 10px; margin-bottom: 16px; }
+.pm-attend-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pm-attend-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.pm-attend-choice label {
+  text-align: center; cursor: pointer; font-weight: 900; padding: 0.7rem 0.4rem;
+  border: 2px solid var(--line); border-radius: var(--radius-s); background: var(--white);
+}
+.pm-attend-choice input:checked + label.is-attend { background: var(--turf); border-color: var(--turf); color: var(--white); }
+.pm-attend-choice input:checked + label.is-absent { background: var(--danger); border-color: var(--danger); color: var(--white); }
+.pm-attend-choice input:checked + label.is-undecided { background: var(--ink-soft); border-color: var(--ink-soft); color: var(--white); }
+.pm-attend-choice input:focus-visible + label { outline: 3px solid var(--signal); outline-offset: 2px; }
+.pm-attend-comment { display: flex; gap: 8px; }
+.pm-attend-comment .form-control { flex: 1; min-width: 0; }
+.pm-attend-comment .btn { flex: none; }
+
+.pm-attend-lists { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 700px) { .pm-attend-lists { grid-template-columns: repeat(4, 1fr); } }
+.pm-attend-col { border-top: 4px solid var(--line); padding-top: 6px; min-width: 0; }
+.pm-attend-col.is-attend { border-color: var(--turf); }
+.pm-attend-col.is-absent { border-color: var(--danger); }
+.pm-attend-col.is-undecided { border-color: var(--ink-soft); }
+.pm-attend-col h3 { font-size: 0.85rem; font-weight: 900; margin: 0 0 4px; }
+.pm-attend-col h3 span { font-family: var(--font-score); font-size: 1.2rem; margin-left: 2px; }
+.pm-attend-col ul { list-style: none; padding: 0; margin: 0; font-size: 0.88rem; }
+.pm-attend-col li { padding: 2px 0; overflow-wrap: anywhere; }
+.pm-attend-col li small { display: block; color: var(--ink-soft); font-size: 0.75rem; }
+.pm-attend-col p { margin: 0; color: var(--ink-soft); }
+
+/* 振り返り（監督・コーチの書き込みは黄色の線で目立たせる） */
+.pm-review-list { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 10px; }
+.pm-review { border: 2px solid var(--line); border-radius: var(--radius-s); padding: 10px 12px; }
+.pm-review.is-coach { border-color: var(--signal); border-left-width: 6px; background: #fffaf0; }
+.pm-review p, .pm-news p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pm-review-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.pm-review-head a { text-decoration: none; }
+.pm-review-head form { margin: 0 0 0 auto; }
+.pm-review-del {
+  border: 0; background: none; color: var(--ink-soft); width: 32px; height: 32px; border-radius: 50%;
+}
+.pm-review-del:hover { background: #fdecea; color: var(--danger); }
+.pm-review-form { display: grid; gap: 8px; justify-items: end; }
+.pm-review-form .form-control { width: 100%; }
+
+/* お知らせ */
+.pm-news-list { display: grid; gap: 10px; }
+.pm-news { background: var(--white); border: 2px solid var(--line); border-radius: var(--radius-m); padding: 14px 16px; }
+.pm-news h3 { font-size: 1rem; font-weight: 900; margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pm-news .pm-list-time { display: block; margin-top: 6px; }
+
+/* 練習試合にチームで応募 */
+.pm-apply-form { display: flex; gap: 8px; width: 100%; flex-wrap: wrap; }
+.pm-apply-form .form-select { flex: 1 1 180px; min-width: 0; }
+.pm-apply-form .btn { flex: 1 1 200px; }
+/* タブが7つになったので、狭い画面では文字を少し詰める */
+@media (max-width: 430px) {
+  .pm-tabbar a { font-size: 0.6rem; letter-spacing: -0.02em; }
+  .pm-team-tabs { gap: 0; }
+  .pm-team-tabs { justify-content: space-between; }
+  .pm-team-tabs a, .pm-team-tabs button { padding: 10px 6px; font-size: 0.86rem; }
+  .pm-team-tabs i { display: none; }
+}
+.pm-review, .pm-news { position: relative; }
+.pm-review:has(.pm-review-del) .pm-review-head, .pm-news:has(.pm-review-del) .pm-review-head { padding-right: 34px; }
+.pm-review-head form { position: absolute; top: 4px; right: 4px; margin: 0; }
+/* 個人／チームの選択（チーム名が長くても折り返す） */
+.pm-choice.is-wrap { flex-wrap: wrap; }
+.pm-choice.is-wrap label { flex: 1 1 160px; overflow-wrap: anywhere; }
+.pm-apply-as { width: 100%; }
+
+/* 振り返りタブ */
+.pm-review-events { display: grid; gap: 14px; }
+.pm-review-event { background: var(--white); border: 2px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
+.pm-review-event-head { display: flex; align-items: stretch; text-decoration: none; border-bottom: 2px dashed var(--line); }
+.pm-review-event-head .pm-score { width: 68px; flex: none; padding: 8px 4px; }
+.pm-review-event-head .pm-score-day { font-size: 2rem; }
+.pm-review-write { align-self: center; margin-right: 12px; flex: none; }
+.pm-review-event .pm-review-list { padding: 12px; margin: 0; }
+.pm-review-event > .pm-sub { padding: 12px; }
+.pm-more-link { display: inline-block; font-size: 0.85rem; font-weight: 800; margin: 0 12px 12px; }
+.pm-news .pm-more-link { margin: 6px 0 0; }
+.pm-news.is-change { border-color: var(--signal); border-left-width: 6px; }
+@media (max-width: 400px) { .pm-tabbar a { font-size: 0.56rem; letter-spacing: -0.04em; } }
+/* 新着の印 */
+.pm-new {
+  display: inline-block; font-family: var(--font-score); font-size: 0.85rem; letter-spacing: 0.06em; line-height: 1.4;
+  padding: 0 6px; border-radius: 4px; background: var(--danger); color: var(--white); vertical-align: middle;
+}
+.pm-event.is-new, .pm-news.is-new { border-color: var(--signal); background: #fffaf0; }
+.pm-team-tabs .pm-dot.is-inline { margin-left: 2px; }
+.pm-team-card .pm-dot.is-inline { flex: none; }
+
+/* ---------- 写真をその場で変更（プロフィール・チーム） ---------- */
+.pm-photo-form { margin: 0; display: inline-block; }
+.pm-photo-pick { position: relative; display: inline-block; cursor: pointer; margin: 0; }
+.pm-photo-badge {
+  position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.8rem;
+  background: var(--signal); color: var(--ink); border: 2px solid var(--white);
+}
+.pm-photo-pick.is-round .pm-photo-badge { right: 6px; bottom: 6px; width: 36px; height: 36px; font-size: 0.95rem; }
+.pm-photo-pick:hover .pm-avatar, .pm-photo-pick:hover .pm-team-mark { filter: brightness(0.92); }
+.pm-photo-pick:focus-within { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: var(--radius-m); }
+.pm-team-mark.has-image { object-fit: cover; padding: 0; background: var(--white); border: 2px solid var(--ink); }
+.pm-kind.is-team { background: var(--signal); color: var(--ink); }
+.pm-vis-form { display: inline; margin: 0; }
+.pm-vis-toggle {
+  border: 1.5px solid currentColor; border-radius: 999px; background: var(--white);
+  padding: 0 8px; line-height: 1.6; cursor: pointer;
+}
+.pm-vis-toggle:hover { background: var(--field); }
+.pm-vis-swap { font-size: 0.65rem; opacity: 0.7; }
+.pm-card.is-clickable { cursor: pointer; }
+.pm-team-wide { width: 100%; }
+
+/* ---------- 日記の一覧：広い画面では横に並べて画面全体を使う ---------- */
+.pm-feed { max-width: none; align-items: start; }
+@media (min-width: 1100px) {
+  .pm-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .pm-feed > .pm-feed-more, .pm-feed-more > .pm-feed-more {
+    grid-column: 1 / -1; grid-template-columns: subgrid; gap: 18px; align-items: start;
+  }
+  .pm-feed-more > .pm-feed-loading { grid-column: 1 / -1; }
+}
+@media (min-width: 1600px) {
+  .pm-feed { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* プロフィールの横に日記があるページは、横幅が狭い分だけ列を減らす */
+@media (min-width: 1100px) and (max-width: 1259px) { .pm-profile-main .pm-feed { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1260px) { .pm-profile-main .pm-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1800px) { .pm-profile-main .pm-feed { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 992px) { .pm-profile { grid-template-columns: 300px 1fr; } }
+/* スマホでは左右の余白を少し詰める */
+@media (max-width: 575px) { .pm-page { padding-left: 10px; padding-right: 10px; } .pm-team-tabs { margin: 0 -10px 18px; padding: 0 10px; } }
+/* タブが少ないとき（メンバー以外が見るチームのページ）は左に寄せる */
+.pm-team-tabs:not(:has(> :nth-child(4))) { justify-content: flex-start; gap: 8px; }

@@ -11,6 +11,9 @@
     <%= link_to diaries_path, class: ("is-active" if controller_name == "diaries") do %>
       <i class="fas fa-book-open"></i>日記
     <% end %>
+    <%= link_to teams_path, class: ("is-active" if controller_name.start_with?("team")) do %>
+      <span class="pm-tab-icon"><i class="fas fa-users"></i><% if (tb = current_user.team_badge_count).positive? %><span class="pm-dot" aria-label="チームの新着<%= tb %>件"><%= tb > 99 ? "99+" : tb %></span><% end %></span>チーム
+    <% end %>
     <%= link_to new_practice_match_path, class: "pm-tab-post #{'is-active' if current_page?(new_practice_match_path)}" do %>
       <i class="fas fa-plus"></i>募集する
     <% end %>

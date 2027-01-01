@@ -6,13 +6,13 @@ class PracticeMatchesController < ApplicationController
   # GET /practice_matches or /practice_matches.json
   def index
     @q = PracticeMatch.ransack(params[:q])
-    @practice_matches = @q.result(distinct: true).includes(:prefecture_tags, :city_tags, user: { profile: [:sports_tags, :genre_generation_tags] })
+    @practice_matches = @q.result(distinct: true).includes(:team, :prefecture_tags, :city_tags, user: { profile: [:sports_tags, :genre_generation_tags] })
   end
 
   # GET /practice_matches/mine 自分が募集した一覧
   def mine
     @practice_matches = current_user.own_practice_matches
-                                    .includes(:prefecture_tags, :city_tags, :user_practice_matches)
+                                    .includes(:team, :prefecture_tags, :city_tags, :user_practice_matches)
                                     .order(schedule: :asc)
   end
 
@@ -23,7 +23,9 @@ class PracticeMatchesController < ApplicationController
 
   # GET /practice_matches/new
   def new
-    @practice_match = PracticeMatch.new
+    # チームのページから来たときは、そのチームを選んだ状態にする（管理者・監督のみ）
+    team_id = params[:team_id] if params[:team_id].present? && current_user.staff_teams.exists?(id: params[:team_id])
+    @practice_match = PracticeMatch.new(team_id: team_id)
   end
 
   # GET /practice_matches/1/edit
@@ -100,6 +102,9 @@ class PracticeMatchesController < ApplicationController
 
     # Only allow a list of trusted parameters through.コメント ストパラフォームのやつも作成？
     def practice_match_params
-      params.require(:practice_match).permit(:schedule, :place, :remarks, :prefecture_tag_name, :city_tag_name)
+      permitted = params.require(:practice_match).permit(:schedule, :place, :remarks, :prefecture_tag_name, :city_tag_name, :team_id)
+      # チームで募集できるのは、そのチームの管理者・監督だけ
+      permitted[:team_id] = nil if permitted[:team_id].present? && !current_user.staff_teams.exists?(id: permitted[:team_id])
+      permitted
     end
 end
