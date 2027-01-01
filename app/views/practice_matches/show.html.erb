@@ -1,6 +1,11 @@
 <% profile = @practice_match.user&.profile %>
 <% team_name = @practice_match.host_name %>
 <% content_for :title, "#{team_name}の練習試合募集" %>
+<% pm_when = @practice_match.schedule ? "#{@practice_match.schedule.month}/#{@practice_match.schedule.day}（#{PracticeMatchesHelper::WDAYS[@practice_match.schedule.wday]}）" : "日程未定" %>
+<% share_text = "【練習試合の相手を募集】#{team_name}／#{pm_when}／#{match_location(@practice_match)} #練習試合 #PracticeMatching" %>
+<% content_for :head, og_tags(title: "#{team_name}の練習試合募集（#{pm_when}）",
+                              description: "#{match_location(@practice_match)}。#{@practice_match.remarks}",
+                              image: (@practice_match.team&.image&.attached? ? rails_blob_url(@practice_match.team.image) : nil)) %>
 <% owner = current_user && @practice_match.user_id == current_user.id %>
 <% own_team = current_user && @practice_match.team&.member?(current_user) %>
 <% apply_teams = current_user ? current_user.staff_teams.where.not(id: @practice_match.team_id).order(:name).to_a : [] %>
@@ -48,6 +53,8 @@
     </div>
   </article>
 
+  <%= render "shared/share", url: practice_match_url(@practice_match), text: share_text %>
+
   <% if owner %>
     <div class="pm-detail-actions">
       <%= link_to "募集を編集する", edit_practice_match_path(@practice_match), class: "btn btn-ink" %>
@@ -84,23 +91,37 @@
   <% end %>
   </div>
 
+  <% pm = @practice_match %>
+  <% map_query = pm.latitude && pm.longitude ? "#{pm.latitude},#{pm.longitude}" : [pm.prefecture_tags.map(&:name).last, pm.city_tags.map(&:name).last, pm.place].compact_blank.join(" ") %>
   <aside class="pm-detail-side">
     <h2 class="pm-section-title">場所の地図</h2>
-    <div id="map" class="pm-map"></div>
+    <% if map_query.present? %>
+      <div id="map" class="pm-map" data-lat="<%= pm.latitude %>" data-lng="<%= pm.longitude %>" data-query="<%= [pm.prefecture_tags.map(&:name).last, pm.city_tags.map(&:name).last, pm.place].compact_blank.join(" ") %>" data-title="<%= pm.place %>"></div>
+      <% if pm.address.present? %><p class="pm-hint mt-2 mb-0"><i class="fas fa-map-marker-alt"></i> <%= pm.address %></p><% end %>
+      <%= link_to "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode(map_query)}", target: "_blank", rel: "noopener", class: "btn btn-outline-primary btn-sm mt-2" do %><i class="fas fa-external-link-alt"></i> Google マップで開く<% end %>
+    <% else %>
+      <div class="pm-map is-error"><p>会場が登録されていません。</p></div>
+    <% end %>
   </aside>
   </div>
 </main>
 
+<%= render "shared/maps_loader" %>
 <script>
-  function initMap(){
-    new google.maps.Map(document.getElementById('map'), {
-      center: {
-        lat: <%= @practice_match.latitude.presence || 35.681236 %>,
-        lng: <%= @practice_match.longitude.presence || 139.767125 %>
-      },
-      zoom: 15
+  (() => {
+    const el = document.getElementById("map");
+    if (!el || el.classList.contains("is-error")) return;
+    pmMaps.ready(() => {
+      const show = (pos) => {
+        const map = new google.maps.Map(el, { center: pos, zoom: 16, mapTypeControl: false, streetViewControl: false });
+        new google.maps.Marker({ map, position: pos, title: el.dataset.title });
+      };
+      if (el.dataset.lat && el.dataset.lng) return show({ lat: +el.dataset.lat, lng: +el.dataset.lng });
+      // 位置が保存されていない募集は、会場名から探して表示する
+      new google.maps.Geocoder().geocode({ address: el.dataset.query, region: "jp" }, (results, st) => {
+        if (st === "OK" && results[0]) show(results[0].geometry.location);
+        else el.outerHTML = '<div class="pm-map is-error"><p>地図で場所が見つかりませんでした。<br><small>下の「Google マップで開く」から確認してください。</small></p></div>';
+      });
     });
-  }
+  })();
 </script>
-<script src="https://maps.googleapis.com/maps/api/js?key=<%= ENV['API_KEY'] %>&callback=initMap" async defer></script>
-

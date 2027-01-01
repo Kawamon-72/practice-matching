@@ -1,13 +1,23 @@
 <% own = @diary.editable_by?(current_user) %>
 <% team = @diary.team %>
+<% shareable = @diary.is_public? && (team || !@diary.user.locked?) %>
+<% who = team ? team.name : @diary.user.display_name %>
+<% if shareable %>
+  <% content_for :head, og_tags(title: "#{who}の#{team ? '活動' : '日記'}（#{@diary.practiced_on.month}/#{@diary.practiced_on.day}）",
+                                description: @diary.content, image: diary_og_image(@diary)) %>
+<% end %>
 <% content_for :title, "#{l(@diary.practiced_on, format: :long)}の日記｜Practice Matching" %>
 
 <main class="pm-page">
   <div class="pm-diary-page">
-    <% if team %>
+    <% if params[:from] == "diaries" %>
+      <%= link_to "＜ 日記一覧に戻る", diaries_path, class: "pm-back" %>
+    <% elsif params[:from] == "mine" %>
+      <%= link_to "＜ 自分の日記に戻る", mine_diaries_path, class: "pm-back" %>
+    <% elsif team %>
       <%= link_to "＜ #{team.name} の投稿", team_posts_path(team), class: "pm-back" %>
     <% else %>
-      <%= link_to "＜ 日記一覧", (own ? mine_diaries_path : diaries_path), class: "pm-back" %>
+      <%= link_to "＜ 日記一覧", (@diary.user_id == current_user&.id ? mine_diaries_path : diaries_path), class: "pm-back" %>
     <% end %>
 
     <article class="pm-panel pm-diary-full">
@@ -17,7 +27,7 @@
           <% if team %>
             <%= link_to team.name, team_path(team), class: "pm-diary-author" %>
             <span class="pm-list-time">投稿：<%= @diary.user.display_name %></span>
-          <% elsif @diary.user_id == current_user.id %>
+          <% elsif @diary.user_id == current_user&.id %>
             <span class="pm-diary-author">自分の日記</span>
           <% else %>
             <%= link_to @diary.user.display_name, user_path(@diary.user, from: "diaries"), class: "pm-diary-author" %>
@@ -59,6 +69,19 @@
       <% end %>
 
       <div class="pm-diary-full-react"><%= render "reactions", diary: @diary %></div>
+
+      <% if shareable %>
+        <%= render "shared/share", url: diary_url(@diary), text: "#{who}の#{team ? '活動' : '練習日記'}：#{@diary.content.squish.truncate(60)} #PracticeMatching" %>
+      <% elsif own %>
+        <p class="pm-hint mt-3"><i class="fas fa-lock"></i> 非公開<%= "・鍵アカウント" if !team && @diary.user.locked? %>のため、SNSにはシェアできません。</p>
+      <% end %>
+      <% unless logged_in? %>
+        <div class="pm-guest-cta">
+          <p>Practice Matching に登録すると、日記を書いたり、練習試合の相手を探したりできます。</p>
+          <%= link_to "無料で登録する", new_user_path, class: "btn btn-primary" %>
+          <%= link_to "ログイン", login_path, class: "btn btn-outline-primary" %>
+        </div>
+      <% end %>
 
       <% if own %>
         <div class="pm-form-actions">

@@ -1,10 +1,16 @@
 <%# locals: diary — いいね・リポスト。押せるのは公開日記・鍵なし・他人の日記のときだけ %>
 <% likes = diary.diary_likes.size %>
 <% reposts = diary.reposts.size %>
-<% liked = diary.diary_likes.any? { |l| l.user_id == current_user.id } %>
-<% reposted = diary.reposts.any? { |r| r.user_id == current_user.id } %>
+<% me = current_user&.id %>
+<% liked = me && diary.diary_likes.any? { |l| l.user_id == me } %>
+<% reposted = me && diary.reposts.any? { |r| r.user_id == me } %>
 <div class="pm-react pm-react-d<%= diary.id %>">
-  <% if diary.reactable_by?(current_user) %>
+  <% if me.nil? && diary.is_public? && (diary.team_post? || !diary.user.locked?) %>
+    <%# ログインしていない人（SNSから来た人）：数だけ見せて、登録へ案内 %>
+    <span class="pm-react-count"><i class="fas fa-heart"></i> いいね <%= likes %></span>
+    <span class="pm-react-count"><i class="fas fa-retweet"></i> リポスト <%= reposts %></span>
+    <%= link_to "ログインしていいね", login_path, class: "pm-react-login" %>
+  <% elsif diary.reactable_by?(current_user) %>
     <%= button_to diary_like_path(diary), method: (liked ? :delete : :post),
                   class: "pm-react-btn is-like #{'is-on' if liked}", form_class: "pm-react-form",
                   aria: { pressed: liked, label: liked ? "いいねを取り消す（#{likes}件）" : "いいねする（#{likes}件）" } do %>
@@ -15,7 +21,7 @@
                   aria: { pressed: reposted, label: reposted ? "リポストを取り消す（#{reposts}件）" : "リポストする（#{reposts}件）" } do %>
       <i class="fas fa-retweet"></i><%= reposted ? "リポスト済み" : "リポスト" %><% if reposts.positive? %><span class="pm-react-n"><%= reposts %></span><% end %>
     <% end %>
-  <% elsif diary.user_id == current_user.id && diary.is_public? && (diary.team_post? || !diary.user.locked?) %>
+  <% elsif diary.user_id == me && diary.is_public? && (diary.team_post? || !diary.user.locked?) %>
     <span class="pm-react-count"><i class="fas fa-heart"></i> いいね <%= likes %></span>
     <span class="pm-react-count"><i class="fas fa-retweet"></i> リポスト <%= reposts %></span>
   <% elsif !diary.team_post? && diary.user.locked? && diary.is_public? %>

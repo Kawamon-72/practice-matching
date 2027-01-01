@@ -1,4 +1,6 @@
 class DiariesController < ApplicationController
+  # 公開の日記・チームの投稿は、SNSから来た人もログインなしで見られる
+  skip_before_action :require_login, only: %i[show]
   before_action :set_diary, only: %i[show edit update destroy visibility]
   before_action :ensure_owner, only: %i[edit update destroy visibility]
 
@@ -16,6 +18,7 @@ class DiariesController < ApplicationController
 
   def show
     return if @diary.viewable_by?(current_user)
+    return redirect_to(login_path, alert: "この日記を見るにはログインしてください。") unless logged_in?
 
     redirect_to diaries_path, alert: @diary.team_post? ? "この投稿はチームのメンバーだけが見られます。" : "この日記は見られません（非公開か、鍵アカウントの日記です）。"
   end

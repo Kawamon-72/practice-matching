@@ -44,8 +44,15 @@
     </div>
   </div>
 
-  <%# Google Map（作業途中の機能。住所から位置を出す処理は未実装） %>
+  <%# 地図：会場・都道府県・市区町村から場所を探してピンを立てる。ピンは動かして直せる %>
   <h2 class="pm-section-title">場所の地図</h2>
+  <%= f.hidden_field :latitude, id: "pm_lat" %>
+  <%= f.hidden_field :longitude, id: "pm_lng" %>
+  <%= f.hidden_field :address, id: "pm_address" %>
+  <div class="pm-map-tools">
+    <button type="button" class="btn btn-ink btn-sm" id="pm-map-search"><i class="fas fa-search-location"></i> 会場の場所を地図で探す</button>
+    <span class="pm-hint" id="pm-map-status" data-map-status aria-live="polite">会場名を入れると自動でピンが立ちます。ずれていたらピンを動かすか、地図を押して直せます。</span>
+  </div>
   <div id="map" class="pm-map"></div>
 
   <div class="pm-form-actions">
@@ -54,15 +61,50 @@
   </div>
 <% end %>
 
+<%= render "shared/maps_loader" %>
 <script>
-  function initMap(){
-    new google.maps.Map(document.getElementById('map'), {
-      center: {
-        lat: <%= @practice_match.latitude.presence || 35.681236 %>,
-        lng: <%= @practice_match.longitude.presence || 139.767125 %>
-      },
-      zoom: 15
+  (() => {
+    const el = document.getElementById("map");
+    if (!el) return;
+    const $ = (id) => document.getElementById(id);
+    const lat = $("pm_lat"), lng = $("pm_lng"), addr = $("pm_address"), status = $("pm-map-status");
+    const fields = ["practice_match_place", "practice_match_prefecture_tag_name", "practice_match_city_tag_name"].map($);
+
+    pmMaps.ready(() => {
+      const has = lat.value && lng.value;
+      const center = has ? { lat: +lat.value, lng: +lng.value } : { lat: 35.681236, lng: 139.767125 };
+      const map = new google.maps.Map(el, { center, zoom: has ? 16 : 11, mapTypeControl: false, streetViewControl: false });
+      const marker = new google.maps.Marker({ map, draggable: true, position: has ? center : null });
+      const geocoder = new google.maps.Geocoder();
+
+      const setPin = (pos, text) => {
+        marker.setPosition(pos);
+        lat.value = typeof pos.lat === "function" ? pos.lat() : pos.lat;
+        lng.value = typeof pos.lng === "function" ? pos.lng() : pos.lng;
+        if (text !== undefined) addr.value = text;
+      };
+      marker.addListener("dragend", () => { setPin(marker.getPosition()); status.textContent = "ピンの位置を保存します。"; });
+      map.addListener("click", (e) => { setPin(e.latLng); status.textContent = "押した場所にピンを動かしました。"; });
+
+      const search = () => {
+        const [place, pref, city] = fields.map((f) => f?.value.trim() || "");
+        const query = [pref, city, place].filter(Boolean).join(" ");
+        if (!place && !city) { status.textContent = "会場名か市区町村を入れてください。"; return; }
+        status.textContent = "場所を探しています…";
+        geocoder.geocode({ address: query, region: "jp" }, (results, st) => {
+          if (st === "OK" && results[0]) {
+            const loc = results[0].geometry.location;
+            setPin(loc, results[0].formatted_address.replace(/^日本、(〒\d{3}-\d{4} )?/, ""));
+            map.setCenter(loc); map.setZoom(16);
+            status.textContent = `「${query}」の場所にピンを立てました。ずれていたらピンを動かしてください。`;
+          } else {
+            status.textContent = st === "ZERO_RESULTS" ? "場所が見つかりませんでした。地図を押してピンを立ててください。" : "場所を探せませんでした（" + st + "）。地図を押してピンを立ててください。";
+          }
+        });
+      };
+      $("pm-map-search").addEventListener("click", search);
+      // 会場名などを変えたら自動で探す（まだピンを自分で動かしていないとき）
+      fields.forEach((f) => f?.addEventListener("change", search));
     });
-  }
+  })();
 </script>
-<script src="https://maps.googleapis.com/maps/api/js?key=<%= ENV['API_KEY'] %>&callback=initMap" async defer></script>
