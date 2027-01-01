@@ -10,9 +10,37 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_06_09_110338) do
+ActiveRecord::Schema[8.0].define(version: 2027_01_01_082403) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
 
   create_table "authentications", force: :cascade do |t|
     t.integer "user_id", null: false
@@ -33,8 +61,18 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_09_110338) do
     t.index ["user_id"], name: "index_chat_messages_on_user_id"
   end
 
+  create_table "chat_room_users", force: :cascade do |t|
+    t.bigint "chat_room_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chat_room_id", "user_id"], name: "index_chat_room_users_on_chat_room_id_and_user_id", unique: true
+    t.index ["chat_room_id"], name: "index_chat_room_users_on_chat_room_id"
+    t.index ["user_id"], name: "index_chat_room_users_on_user_id"
+  end
+
   create_table "chat_rooms", force: :cascade do |t|
-    t.bigint "practice_match_id", null: false
+    t.bigint "practice_match_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["practice_match_id"], name: "index_chat_rooms_on_practice_match_id"
@@ -46,10 +84,56 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_09_110338) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "diaries", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "practiced_on", null: false
+    t.integer "kind", default: 0, null: false
+    t.text "content", null: false
+    t.text "reflection"
+    t.text "next_action"
+    t.boolean "is_public", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["is_public", "practiced_on"], name: "index_diaries_on_is_public_and_practiced_on"
+    t.index ["user_id"], name: "index_diaries_on_user_id"
+  end
+
+  create_table "diary_likes", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "diary_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["diary_id"], name: "index_diary_likes_on_diary_id"
+    t.index ["user_id", "diary_id"], name: "index_diary_likes_on_user_id_and_diary_id", unique: true
+    t.index ["user_id"], name: "index_diary_likes_on_user_id"
+  end
+
+  create_table "friendships", force: :cascade do |t|
+    t.bigint "requester_id", null: false
+    t.bigint "addressee_id", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["addressee_id"], name: "index_friendships_on_addressee_id"
+    t.index ["requester_id", "addressee_id"], name: "index_friendships_on_requester_id_and_addressee_id", unique: true
+    t.index ["requester_id"], name: "index_friendships_on_requester_id"
+  end
+
   create_table "genre_generation_tags", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "goals", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "kind", default: 0, null: false
+    t.string "title", null: false
+    t.date "target_month"
+    t.boolean "achieved", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_goals_on_user_id"
   end
 
   create_table "likes", force: :cascade do |t|
@@ -67,12 +151,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_09_110338) do
   create_table "notifications", force: :cascade do |t|
     t.bigint "visitor_id", null: false
     t.bigint "visited_id", null: false
-    t.bigint "practice_match_id", null: false
+    t.bigint "practice_match_id"
     t.string "action"
-    t.boolean "checked"
+    t.boolean "checked", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "diary_id"
+    t.index ["diary_id"], name: "index_notifications_on_diary_id"
     t.index ["practice_match_id"], name: "index_notifications_on_practice_match_id"
+    t.index ["visited_id", "checked"], name: "index_notifications_on_visited_id_and_checked"
     t.index ["visited_id"], name: "index_notifications_on_visited_id"
     t.index ["visitor_id"], name: "index_notifications_on_visitor_id"
   end
@@ -84,24 +171,27 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_09_110338) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id"
+    t.string "address"
+    t.float "latitude"
+    t.float "longitude"
     t.index ["user_id"], name: "index_practice_matches_on_user_id"
   end
 
   create_table "practice_matches_cities", force: :cascade do |t|
-    t.bigint "practice_matche_id", null: false
+    t.bigint "practice_match_id", null: false
     t.bigint "city_tag_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["city_tag_id"], name: "index_practice_matches_cities_on_city_tag_id"
-    t.index ["practice_matche_id"], name: "index_practice_matches_cities_on_practice_matche_id"
+    t.index ["practice_match_id"], name: "index_practice_matches_cities_on_practice_match_id"
   end
 
   create_table "practice_matches_prefectures", force: :cascade do |t|
-    t.bigint "practice_matche_id", null: false
+    t.bigint "practice_match_id", null: false
     t.bigint "prefecture_tag_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["practice_matche_id"], name: "index_practice_matches_prefectures_on_practice_matche_id"
+    t.index ["practice_match_id"], name: "index_practice_matches_prefectures_on_practice_match_id"
     t.index ["prefecture_tag_id"], name: "index_practice_matches_prefectures_on_prefecture_tag_id"
   end
 
@@ -133,6 +223,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_09_110338) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "avatar"
+    t.boolean "is_locked", default: false, null: false
+  end
+
+  create_table "reposts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "diary_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["diary_id"], name: "index_reposts_on_diary_id"
+    t.index ["user_id", "diary_id"], name: "index_reposts_on_user_id_and_diary_id", unique: true
+    t.index ["user_id"], name: "index_reposts_on_user_id"
   end
 
   create_table "sports_tags", force: :cascade do |t|
@@ -164,24 +265,48 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_09_110338) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token"
   end
 
+  create_table "workout_todos", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.date "due_on", null: false
+    t.boolean "done", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_workout_todos_on_user_id"
+  end
+
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "chat_messages", "chat_rooms"
   add_foreign_key "chat_messages", "users"
+  add_foreign_key "chat_room_users", "chat_rooms"
+  add_foreign_key "chat_room_users", "users"
   add_foreign_key "chat_rooms", "practice_matches"
+  add_foreign_key "diaries", "users"
+  add_foreign_key "diary_likes", "diaries"
+  add_foreign_key "diary_likes", "users"
+  add_foreign_key "friendships", "users", column: "addressee_id"
+  add_foreign_key "friendships", "users", column: "requester_id"
+  add_foreign_key "goals", "users"
   add_foreign_key "likes", "practice_matches"
   add_foreign_key "likes", "users"
   add_foreign_key "likes", "users", column: "liked_user_id"
+  add_foreign_key "notifications", "diaries"
   add_foreign_key "notifications", "practice_matches"
   add_foreign_key "notifications", "users", column: "visited_id"
   add_foreign_key "notifications", "users", column: "visitor_id"
   add_foreign_key "practice_matches", "users"
   add_foreign_key "practice_matches_cities", "city_tags"
-  add_foreign_key "practice_matches_cities", "practice_matches", column: "practice_matche_id"
-  add_foreign_key "practice_matches_prefectures", "practice_matches", column: "practice_matche_id"
+  add_foreign_key "practice_matches_cities", "practice_matches"
+  add_foreign_key "practice_matches_prefectures", "practice_matches"
   add_foreign_key "practice_matches_prefectures", "prefecture_tags"
   add_foreign_key "profile_genre_generations", "genre_generation_tags"
   add_foreign_key "profile_genre_generations", "profiles"
   add_foreign_key "profile_sports", "profiles"
   add_foreign_key "profile_sports", "sports_tags"
+  add_foreign_key "reposts", "diaries"
+  add_foreign_key "reposts", "users"
   add_foreign_key "user_practice_matches", "practice_matches"
   add_foreign_key "user_practice_matches", "users"
+  add_foreign_key "workout_todos", "users"
 end

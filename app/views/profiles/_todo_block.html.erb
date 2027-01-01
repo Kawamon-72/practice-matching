@@ -1,0 +1,35 @@
+<%# locals: todos, date — ワークアウトToDo（追加・チェックはこの欄だけ書き換える） %>
+<section class="pm-panel pm-block" id="todo-block">
+  <div class="pm-block-head">
+    <h2>ワークアウトToDo</h2>
+    <div class="pm-daynav">
+      <%= link_to profile_path(date: date - 1), aria: { label: "前の日" } do %><i class="fas fa-chevron-left"></i><% end %>
+      <span><%= date == Date.current ? "今日" : l(date, format: :short) %>（<%= PracticeMatchesHelper::WDAYS[date.wday] %>）</span>
+      <%= link_to profile_path(date: date + 1), aria: { label: "次の日" } do %><i class="fas fa-chevron-right"></i><% end %>
+    </div>
+  </div>
+  <% done = todos.count(&:done?) %>
+  <% if todos.any? %>
+    <div class="pm-progress" role="img" aria-label="<%= todos.size %>件中<%= done %>件完了">
+      <span style="width: <%= (done * 100.0 / todos.size).round %>%"></span>
+    </div>
+    <p class="pm-progress-text"><strong><%= done %></strong> / <%= todos.size %> 完了</p>
+  <% end %>
+  <ul class="pm-checks">
+    <% todos.each do |todo| %>
+      <li class="<%= 'is-done' if todo.done? %>">
+        <%= form_with model: todo, method: :patch, class: "pm-check-form" do |f| %>
+          <%= f.hidden_field :done, value: "0", id: nil %>
+          <%= f.check_box :done, { id: "todo_done_#{todo.id}", onchange: "this.form.requestSubmit()", aria: { label: "#{todo.title}を完了" } }, "1", nil %>
+          <label for="todo_done_<%= todo.id %>"><%= todo.title %></label>
+        <% end %>
+        <%= button_to workout_todo_path(todo), method: :delete, class: "pm-check-del", aria: { label: "#{todo.title}を削除" } do %><i class="fas fa-times"></i><% end %>
+      </li>
+    <% end %>
+  </ul>
+  <%= form_with model: WorkoutTodo.new, class: "pm-add", id: "todo-add-form" do |f| %>
+    <%= f.hidden_field :due_on, value: date, id: nil %>
+    <%= f.text_field :title, id: "todo-add-title", class: "form-control", placeholder: "例：腕立て 30回×3セット", required: true, maxlength: 100, aria: { label: "ToDoを入力" } %>
+    <button type="submit" class="btn btn-ink" aria-label="ToDoを追加"><i class="fas fa-plus"></i></button>
+  <% end %>
+</section>

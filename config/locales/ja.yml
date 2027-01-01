@@ -1,0 +1,132 @@
+ja:
+  activerecord:
+    models:
+      user: ユーザー
+      profile: プロフィール
+      practice_match: 練習試合の募集
+      chat_message: メッセージ
+      diary: 練習日記
+      goal: 目標
+      workout_todo: ToDo
+    attributes:
+      user:
+        email: メールアドレス
+        password: パスワード
+        password_confirmation: パスワード（確認用）
+      profile:
+        name: 名前（ニックネーム）
+        location: 活動地域
+        introduction: 自己紹介
+        avatar: プロフィール画像
+      practice_match:
+        schedule: 試合日
+        place: 会場
+        remarks: 備考
+        user: 募集者
+      user_practice_match:
+        user_id: 応募
+      chat_message:
+        content: メッセージ
+      diary:
+        practiced_on: 練習日
+        kind: 練習の種類
+        content: 練習内容
+        reflection: 反省点
+        next_action: 次に活かすこと
+        is_public: 公開設定
+        media: 写真・動画
+      goal:
+        title: 目標
+        target_month: 対象の月
+      workout_todo:
+        title: ToDo
+        due_on: 日付
+
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      accepted: を受諾してください
+      blank: を入力してください
+      confirmation: と%{attribute}の入力が一致しません
+      empty: を入力してください
+      equal_to: は%{count}にしてください
+      even: は偶数にしてください
+      exclusion: は予約されています
+      greater_than: は%{count}より大きい値にしてください
+      greater_than_or_equal_to: は%{count}以上の値にしてください
+      in: は%{count}の範囲に含めてください
+      inclusion: は一覧にありません
+      invalid: は不正な値です
+      less_than: は%{count}より小さい値にしてください
+      less_than_or_equal_to: は%{count}以下の値にしてください
+      model_invalid: "入力内容に誤りがあります: %{errors}"
+      not_a_number: は数値で入力してください
+      not_an_integer: は整数で入力してください
+      odd: は奇数にしてください
+      other_than: は%{count}以外の値にしてください
+      present: は入力しないでください
+      required: を入力してください
+      taken: はすでに使われています
+      too_long: は%{count}文字以内で入力してください
+      too_short: は%{count}文字以上で入力してください
+      wrong_length: は%{count}文字で入力してください
+
+  datetime:
+    distance_in_words:
+      about_x_hours:
+        one: 約1時間
+        other: 約%{count}時間
+      about_x_months:
+        one: 約1か月
+        other: 約%{count}か月
+      about_x_years:
+        one: 約1年
+        other: 約%{count}年
+      almost_x_years:
+        one: 1年弱
+        other: "%{count}年弱"
+      half_a_minute: 30秒
+      less_than_x_seconds:
+        one: 1秒未満
+        other: "%{count}秒未満"
+      less_than_x_minutes:
+        one: 1分未満
+        other: "%{count}分未満"
+      over_x_years:
+        one: 1年以上
+        other: "%{count}年以上"
+      x_seconds:
+        one: 1秒
+        other: "%{count}秒"
+      x_minutes:
+        one: 1分
+        other: "%{count}分"
+      x_days:
+        one: 1日
+        other: "%{count}日"
+      x_months:
+        one: 1か月
+        other: "%{count}か月"
+      x_years:
+        one: 1年
+        other: "%{count}年"
+
+  helpers:
+    submit:
+      create: 登録する
+      update: 更新する
+      submit: 保存する
+
+  date:
+    formats:
+      default: "%Y/%m/%d"
+      short: "%-m月%-d日"
+      long: "%Y年%-m月%-d日"
+    abbr_day_names: [日, 月, 火, 水, 木, 金, 土]
+    day_names: [日曜日, 月曜日, 火曜日, 水曜日, 木曜日, 金曜日, 土曜日]
+    abbr_month_names: [null, 1月, 2月, 3月, 4月, 5月, 6月, 7月, 8月, 9月, 10月, 11月, 12月]
+    month_names: [null, 1月, 2月, 3月, 4月, 5月, 6月, 7月, 8月, 9月, 10月, 11月, 12月]
+    order:
+      - :year
+      - :month
+      - :day

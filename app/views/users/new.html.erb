@@ -1,49 +1,42 @@
-<%= render 'layouts/header' %>
+<% content_for :title, "新規登録｜Practice Matching" %>
 
-<div class="container-registration">
-  <div class="row">
-    <div class="col-md-10 col-lg-8 mx-auto">
-      <h1>ユーザー登録</h1>
-      <%= form_with model: @user, local: true do |f| %>
-        <div class="mb-3">
-          <%= f.label :email, class: "form-label" %>
-          <%= f.email_field :email, class: "form-control" %>
+<main class="pm-page">
+  <div class="pm-auth">
+    <div class="pm-panel">
+      <div class="pm-panel-head">
+        <h1 class="pm-title">新規登録</h1>
+        <p class="pm-sub">登録すると、練習試合の募集と応募ができます。</p>
+      </div>
+
+      <%= form_with model: @user, class: "pm-fields" do |f| %>
+        <%= render "shared/form_errors", record: @user %>
+        <div>
+          <%= f.label :email, "メールアドレス", class: "form-label" %>
+          <%= f.email_field :email, class: "form-control", autocomplete: "email", required: true %>
         </div>
-        <div class="mb-3">
-          <%= f.label :password, class: "form-label" %>
-          <%= f.password_field :password, class: "form-control" %>
+        <div>
+          <%= f.label :password, "パスワード", class: "form-label" %>
+          <%= f.password_field :password, class: "form-control", autocomplete: "new-password", required: true %>
+          <p class="pm-hint">3文字以上で入力してください。</p>
         </div>
-        <div class="mb-3">
-          <%= f.label :password_confirmation, class: "form-label" %>
-          <%= f.password_field :password_confirmation, class: "form-control" %>
+        <div>
+          <%= f.label :password_confirmation, "パスワード（確認用）", class: "form-label" %>
+          <%= f.password_field :password_confirmation, class: "form-control", autocomplete: "new-password", required: true %>
         </div>
-        <%= f.submit "登録", class: "btn btn-primary" %>
+        <%= f.submit "登録する", class: "btn btn-primary btn-lg-wide" %>
       <% end %>
+
+      <div class="pm-divider">または</div>
+
+      <%= link_to auth_at_provider_path(provider: :google), class: "btn btn-google" do %>
+        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="" width="20" height="20">
+        <span>Googleで登録</span>
+      <% end %>
+
+      <div class="pm-auth-links">
+        <span>アカウントをお持ちの方は <%= link_to "ログイン", login_path %></span>
+        <span class="pm-hint">登録すると<%= link_to "利用規約", page_path('read') %>と<%= link_to "プライバシーポリシー", page_path('policy') %>に同意したものとみなします。</span>
+      </div>
     </div>
   </div>
-</div>
-
-<%= render 'layouts/footer' %>
-
-<style>
-    .form-control {
-      margin: 10px 15px;
-      padding: 10px 15px;
-      border: 1px solid #ccc; /* 薄いグレーのボーダー */
-      border-radius: 4px;
-      color: black;
-    }
-
-    .form-label {
-        display: block;    
-    }
-
-    .btn {
-      margin: 10px 15px;
-      padding: 10px 15px;
-      border: 1px solid #ccc; /* 薄いグレーのボーダー */
-      border-radius: 4px;
-      background-color: #faa61a;
-      color: white;
-    }
-</style>
+</main>

@@ -1,12 +1,13 @@
-<% content_for :title, "Editing practice match" %>
+<% content_for :title, "募集を編集｜Practice Matching" %>
 
-<h1>練習試合募集編集画面</h1>
-
-<%= render "form_match", practice_match: @practice_match %>
-
-<br>
-
-<div>
-  <%= link_to "Show this practice match", @practice_match %> |
-  <%= link_to "Back to practice matches", practice_matches_path %>
-</div>
+<main class="pm-page">
+  <div class="pm-form-page">
+    <%= link_to "＜ 募集の詳細に戻る", practice_match_path(@practice_match), class: "pm-back" %>
+    <div class="pm-panel">
+      <div class="pm-panel-head">
+        <h1 class="pm-title">募集を編集</h1>
+      </div>
+      <%= render "form_match", practice_match: @practice_match %>
+    </div>
+  </div>
+</main>

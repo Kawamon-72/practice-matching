@@ -5,12 +5,15 @@ Rails.application.routes.draw do
   resources :password_resets, only: [:new, :create, :edit, :update]
   resources :practice_matches, only: [:index, :show, :new, :edit, :create, :update, :destroy] do
     resources :likes, only: %i[create]
+    # 自分が募集した一覧 /practice_matches/mine
+    get :mine, on: :collection
   end
   resources :notifications, only: [:index]
   resources :chat_rooms do
     resources :chat_messages, only: [:index, :create, :edit, :destroy]
   end
   post 'chat_rooms/find_or_create', to: 'chat_rooms#find_or_create', as: :find_or_create_chat_rooms
+  post 'chat_rooms/with/:user_id', to: 'chat_rooms#with_friend', as: :friend_chat_rooms
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -28,6 +31,23 @@ Rails.application.routes.draw do
   root "practice_matches#index"
   resources :users, only: %i[new create]
   resource :profile, only: %i[new show edit create update]
+  # 練習日記（公開分はみんなの一覧に出る）
+  resources :diaries do
+    get :mine, on: :collection
+    # いいね・リポスト（公開日記・鍵なしのときだけ）
+    resource :like, only: %i[create destroy], controller: "diary_likes"
+    resource :repost, only: %i[create destroy]
+  end
+  # ユーザーのページ（プロフィール＋日記）
+  resources :users, only: %i[show] do
+    get :diaries, on: :member, to: redirect("/users/%{id}")
+  end
+  # 友達検索（おすすめ表示）と友達一覧・申請
+  get "search", to: "users#search", as: :search
+  resources :friendships, only: %i[index create update destroy]
+  # 目標・ワークアウトToDo（本人だけが見られる）
+  resources :goals, only: %i[create update destroy]
+  resources :workout_todos, only: %i[create update destroy]
   get 'login', to: 'user_sessions#new'
   post 'login', to: 'user_sessions#create'
   delete 'logout', to: 'user_sessions#destroy'

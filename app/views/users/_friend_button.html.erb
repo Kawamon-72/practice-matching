@@ -1,0 +1,17 @@
+<%# locals: user, friendship(任意) — 友達の状態に合わせたボタン %>
+<% friendship = local_assigns.key?(:friendship) ? friendship : current_user.friendship_with(user) %>
+<div class="pm-friend-actions">
+  <% if friendship.nil? %>
+    <%= button_to friendships_path(user_id: user.id), class: "btn btn-primary btn-sm" do %><i class="fas fa-user-plus"></i> 友達申請<% end %>
+  <% elsif friendship.accepted? %>
+    <%= button_to friend_chat_rooms_path(user_id: user.id), class: "btn btn-ink btn-sm" do %><i class="fas fa-comments"></i> チャット<% end %>
+    <%= button_to friendship_path(friendship), method: :delete, class: "btn btn-outline-primary btn-sm",
+                  form: { data: { turbo_confirm: "#{user.display_name}さんとの友達を解除しますか？" } } do %><i class="fas fa-user-check"></i> 友達<% end %>
+  <% elsif friendship.requester_id == current_user.id %>
+    <%= button_to friendship_path(friendship), method: :delete, class: "btn btn-outline-primary btn-sm",
+                  aria: { label: "申請を取り消す" } do %><i class="fas fa-hourglass-half"></i> 申請中（取り消す）<% end %>
+  <% else %>
+    <%= button_to friendship_path(friendship), method: :patch, class: "btn btn-primary btn-sm" do %>承認する<% end %>
+    <%= button_to friendship_path(friendship), method: :delete, class: "btn btn-outline-primary btn-sm" do %>断る<% end %>
+  <% end %>
+</div>

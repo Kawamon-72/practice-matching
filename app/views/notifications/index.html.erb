@@ -1,29 +1,73 @@
-<%= render 'layouts/header' %>
-<h2>通知一覧</h2>
+<% content_for :title, "通知｜Practice Matching" %>
 
-<% @notifications.each do |notification| %>
-  <div class="<%= 'unread' unless notification.checked %>">
-    <% if notification.visitor_id == current_user.id %>
-      あなたが <%= link_to notification.practice_match.user.profile.name, profile_path(notification.practice_match.user.profile) %> さんの
-      <%= link_to '募集', practice_match_path(notification.practice_match) %> に応募しました。
-    <% else %>
-      <% if notification.visitor.profile.present? %>
-        <%= link_to notification.visitor.profile.name, profile_path(notification.visitor.profile) %> さんが
-      <% else %>
-        名前未設定のユーザーさんが
-      <% end %>
-      <%= link_to 'あなたの募集', practice_match_path(notification.practice_match) %> に応募しました。
-    <% end %>
-
-    <%= time_ago_in_words(notification.created_at) %>前
-
-    <br>
-    <%= form_with url: find_or_create_chat_rooms_path, method: :post, local: true, class: "d-inline" do %>
-      <%= hidden_field_tag :practice_match_id, notification.practice_match.id %>
-      <%= submit_tag "💬 連絡をとりましょう", class: "btn btn-outline-primary mt-1" %>
-    <% end %>
-
+<main class="pm-page">
+  <div class="pm-board-head">
+    <div>
+      <h1 class="pm-title">通知</h1>
+      <p class="pm-sub">練習試合の応募、友達申請、日記へのいいね・リポストが届きます。</p>
+    </div>
   </div>
-<% end %>
 
-<%= render 'layouts/footer' %>
+  <% if @notifications.any? %>
+    <div class="pm-list">
+      <% @notifications.each do |n| %>
+        <% who = n.visitor.display_name %>
+        <% who_link = link_to(who, user_path(n.visitor), class: "fw-bold") %>
+        <div class="pm-list-item wrap-sm <%= 'is-unread' if !n.checked && n.visited_id == current_user.id %>">
+          <% case n.action %>
+          <% when "match" %>
+            <% match = n.practice_match %>
+            <% schedule = match.schedule ? "#{match.schedule.month}/#{match.schedule.day}" : "日程未定" %>
+            <span class="pm-list-icon"><i class="fas <%= n.visitor_id == current_user.id ? 'fa-paper-plane' : 'fa-handshake' %>"></i></span>
+            <div class="pm-list-body">
+              <% if n.visitor_id == current_user.id %>
+                <p><strong><%= match.user.display_name %></strong> の <%= link_to "#{schedule}の募集", practice_match_path(match) %> に応募しました。</p>
+              <% else %>
+                <p><%= who_link %> から <%= link_to "#{schedule}の募集", practice_match_path(match) %> に応募がありました。</p>
+              <% end %>
+              <span class="pm-list-time"><%= time_ago_in_words(n.created_at) %>前</span>
+            </div>
+            <%= form_with url: find_or_create_chat_rooms_path, method: :post do %>
+              <%= hidden_field_tag :practice_match_id, match.id %>
+              <%= button_tag type: "submit", class: "btn btn-primary" do %><i class="fas fa-comments"></i> チャットで連絡<% end %>
+            <% end %>
+          <% when "friend_request" %>
+            <span class="pm-list-icon"><i class="fas fa-user-plus"></i></span>
+            <div class="pm-list-body">
+              <p><%= who_link %> から友達申請が届きました。</p>
+              <span class="pm-list-time"><%= time_ago_in_words(n.created_at) %>前</span>
+            </div>
+            <% if (req = @pending_requests[n.visitor_id]) %>
+              <%= render "users/friend_button", user: n.visitor, friendship: req %>
+            <% elsif current_user.friend_with?(n.visitor) %>
+              <span class="pm-list-time"><i class="fas fa-user-check"></i> 友達になりました</span>
+            <% end %>
+          <% when "friend_accept" %>
+            <span class="pm-list-icon is-turf"><i class="fas fa-user-check"></i></span>
+            <div class="pm-list-body">
+              <p><%= who_link %> が友達申請を承認しました。</p>
+              <span class="pm-list-time"><%= time_ago_in_words(n.created_at) %>前</span>
+            </div>
+            <% if current_user.friend_with?(n.visitor) %>
+              <%= button_to friend_chat_rooms_path(user_id: n.visitor_id), class: "btn btn-ink" do %><i class="fas fa-comments"></i> チャット<% end %>
+            <% end %>
+          <% when "like", "repost" %>
+            <span class="pm-list-icon <%= n.action == 'like' ? 'is-like' : 'is-turf' %>"><i class="fas <%= n.action == 'like' ? 'fa-heart' : 'fa-retweet' %>"></i></span>
+            <div class="pm-list-body">
+              <p><%= who_link %> があなたの日記を<%= n.action == "like" ? "いいね" : "リポスト" %>しました。</p>
+              <% if n.diary %>
+                <%= link_to diary_path(n.diary), class: "pm-notice-quote" do %><%= truncate(n.diary.content, length: 40) %><% end %>
+              <% end %>
+              <span class="pm-list-time"><%= time_ago_in_words(n.created_at) %>前</span>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="pm-empty">
+      <p>通知はまだありません。</p>
+      <%= link_to "募集を探す", root_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</main>

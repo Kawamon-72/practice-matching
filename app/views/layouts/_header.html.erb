@@ -1,82 +1,66 @@
-<header id='header' class='header-top'>
-  <div class='container-header'>
-    <%= link_to 'Practice Maching', root_path %>
-    <div class="hamburger-menu" id="hamburger-menu">
-      <div class="menu" onclick="toggleMenu()">
-        <div class="bar"></div>
-        <div class="bar"></div>
-        <div class="bar"></div>
-      </div>
-      <ul id="menu-items" class="hidden">
-        <% if !logged_in? %>
-          <li>
-            <%= link_to 'ログイン', login_path %>
-          </li>
-          <li>
-            <%= link_to '新規登録', new_user_path %>
-          </li>
-          <li>
-            <%= link_to 'パスワードを忘れた方', new_password_reset_path %>
-          </li>
-          <li>
-            <%= link_to '利用規約', page_path('read') %>
-          </li>
-          <li>
-            <%= link_to 'プライバシーポリシー', page_path('policy') %>
-          </li>
+<header class="pm-header">
+  <div class="pm-header-inner">
+    <%= link_to root_path, class: "pm-logo", aria: { label: "Practice Matching トップへ" } do %>
+      <span class="pm-logo-mark">P</span>Practice Matching
+    <% end %>
+
+    <% if logged_in? %>
+      <nav class="pm-nav pm-nav-desktop" aria-label="メインメニュー">
+        <%= link_to "募集を探す", root_path %>
+        <%= link_to "自分の募集", mine_practice_matches_path %>
+      </nav>
+      <% requests = current_user.incoming_friend_requests.count %>
+      <%= link_to search_path, class: "pm-search-btn", aria: { label: requests.positive? ? "友達を探す（申請#{requests}件）" : "友達を探す" } do %>
+        <i class="fas fa-search"></i>
+        <% if requests.positive? %><span class="pm-dot"><%= requests %></span><% end %>
+      <% end %>
+    <% else %>
+      <nav class="pm-nav pm-nav-desktop" aria-label="メインメニュー">
+        <%= link_to "ログイン", login_path %>
+        <%= link_to "新規登録", new_user_path, class: "btn btn-primary" %>
+      </nav>
+    <% end %>
+
+    <details class="pm-menu">
+      <summary aria-label="メニューを開く"><i class="fas fa-bars"></i></summary>
+      <div class="pm-menu-panel">
+        <% if logged_in? %>
+          <div class="pm-menu-who"><%= current_user.profile&.name.presence || "名前未設定" %> でログイン中</div>
+          <%= link_to "マイページ", current_user.profile.present? ? profile_path : new_profile_path %>
+          <%= link_to "自分の募集一覧", mine_practice_matches_path %>
+          <%= link_to "自分の日記", mine_diaries_path %>
+          <%= link_to "日記を書く", new_diary_path %>
+          <%= link_to friendships_path do %>友達<% if requests.positive? %> <span class="pm-dot is-inline"><%= requests %></span><% end %><% end %>
+          <%= link_to "友達を探す", search_path %>
+          <hr>
+          <%= link_to "利用規約", page_path('read') %>
+          <%= link_to "プライバシーポリシー", page_path('policy') %>
+          <hr>
+          <%= link_to "ログアウト", logout_path, data: { turbo_method: :delete } %>
         <% else %>
-          <li>
-            <%= link_to 'ログアウト', logout_path, data: { turbo_method: :delete } %>
-          </li>
-          <li>
-            <%= link_to '利用規約', page_path('read') %>
-          </li>
-          <li>
-            <%= link_to 'プライバシーポリシー', page_path('policy') %>
-          </li>
+          <%= link_to "ログイン", login_path %>
+          <%= link_to "新規登録", new_user_path %>
+          <%= link_to "パスワードを忘れた方", new_password_reset_path %>
+          <hr>
+          <%= link_to "利用規約", page_path('read') %>
+          <%= link_to "プライバシーポリシー", page_path('policy') %>
         <% end %>
-      </ul>
-    </div>
+      </div>
+    </details>
   </div>
 </header>
 
-<style>
-  .container-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 0 1rem;
-    background-color: #faa61a;
-    color: white;
-  }
-
-  .hamburger-menu {
-    cursor: pointer;
-    margin-left: auto;
-  }
-  
-  .menu {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .bar {
-    height: 3px;
-    width: 30px;
-    background-color: black;
-    margin: 5px 0;
-  }
-
-  #menu-items.hidden {
-    display: none;
-  }
-</style>
-
 <script>
-  function toggleMenu() {
-    const menuItems = document.getElementById('menu-items');
-    menuItems.classList.toggle('hidden');
+  // メニューの外側をクリック（タップ）したら閉じる。メニュー内のリンクを押したときも閉じる
+  if (!window.pmMenuCloser) {
+    window.pmMenuCloser = true;
+    document.addEventListener("click", (e) => {
+      document.querySelectorAll("details.pm-menu[open]").forEach((menu) => {
+        if (!menu.contains(e.target) || e.target.closest(".pm-menu-panel a")) menu.removeAttribute("open");
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") document.querySelectorAll("details.pm-menu[open]").forEach((m) => m.removeAttribute("open"));
+    });
   }
 </script>

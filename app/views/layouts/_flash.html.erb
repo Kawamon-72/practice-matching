@@ -1,0 +1,62 @@
+<%# 全画面共通のお知らせ表示（notice=成功・緑、alert=注意・赤） %>
+<% if flash.any? %>
+  <div class="flash-area" id="flash-area">
+    <% flash.each do |type, message| %>
+      <% next if message.blank? %>
+      <% kind = %w[alert error danger].include?(type.to_s) ? "alert" : "notice" %>
+      <div class="flash flash-<%= kind %>" role="<%= kind == "alert" ? "alert" : "status" %>">
+        <span class="flash-icon"><i class="fas <%= kind == "alert" ? "fa-exclamation-circle" : "fa-check-circle" %>"></i></span>
+        <span class="flash-message"><%= message %></span>
+        <button type="button" class="flash-close" aria-label="閉じる" onclick="this.parentElement.remove()">&times;</button>
+      </div>
+    <% end %>
+  </div>
+
+  <style>
+    .flash-area {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      width: min(92vw, 480px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .flash {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      animation: flash-in 0.25s ease-out;
+    }
+    .flash-notice { background: #ecfdf3; color: #146c43; border: 1px solid #a3e4c1; }
+    .flash-alert  { background: #fef2f2; color: #b42318; border: 1px solid #f5b5b0; }
+    .flash-message { flex: 1; }
+    .flash-close {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      line-height: 1;
+      color: inherit;
+      opacity: 0.6;
+      cursor: pointer;
+    }
+    .flash-close:hover { opacity: 1; }
+    @keyframes flash-in {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+  <script>
+    // 成功のお知らせは5秒で自動的に消す（注意のお知らせは閉じるまで残す）
+    setTimeout(() => {
+      document.querySelectorAll("#flash-area .flash-notice").forEach((el) => el.remove());
+    }, 5000);
+  </script>
+<% end %>

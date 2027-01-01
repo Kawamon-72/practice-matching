@@ -1,0 +1,11 @@
+<%# locals: page (DiaryFeed::Page), show_author — 続きは下までスクロールすると自動で読み込む %>
+<% page.items.each do |item| %>
+  <%= render "diaries/diary", diary: item.diary, reposted_by: item.reposted_by, show_author: local_assigns.fetch(:show_author, true) %>
+<% end %>
+<% if page.next_cursor %>
+  <%= turbo_frame_tag "feed-#{page.next_cursor}",
+                      src: url_for(request.path_parameters.merge(cursor: page.next_cursor, only_path: true)),
+                      loading: :lazy, target: "_top", class: "pm-feed-more" do %>
+    <div class="pm-feed-loading" role="status"><i class="fas fa-spinner fa-spin"></i> 読み込み中…</div>
+  <% end %>
+<% end %>

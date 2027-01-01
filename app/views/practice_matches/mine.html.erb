@@ -1,0 +1,33 @@
+<% content_for :title, "自分の募集一覧" %>
+
+<main class="pm-page">
+  <div class="pm-board-head">
+    <div>
+      <h1 class="pm-title">自分の募集一覧</h1>
+      <p class="pm-sub">出した募集の編集・削除ができます。</p>
+    </div>
+    <%= link_to "＋ 新しく募集する", new_practice_match_path, class: "btn btn-primary" %>
+  </div>
+
+  <% if @practice_matches.any? %>
+    <div class="pm-cards">
+      <% @practice_matches.each do |practice_match| %>
+        <div class="pm-mine-item">
+          <div class="pm-mine-meta">
+            <span>応募 <strong><%= practice_match.user_practice_matches.size %></strong> 件</span>
+            <% if practice_match.schedule.present? && practice_match.schedule < Date.current %>
+              <span class="pm-badge-past">試合日が過ぎています</span>
+            <% end %>
+          </div>
+          <%= render partial: "practice_match", locals: { practice_match: practice_match, from: "mine" } %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="pm-empty">
+      <p>まだ募集がありません。対戦相手を募集してみましょう。</p>
+      <%= link_to "練習試合を募集する", new_practice_match_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</main>
+

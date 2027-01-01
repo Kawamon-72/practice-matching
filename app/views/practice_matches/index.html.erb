@@ -1,96 +1,50 @@
-<%= render 'layouts/header' %>
+<% content_for :title, "Practice Matching｜練習試合の相手が見つかる" %>
 
-<p style="color: green"><%= notice %></p>
-
-<% content_for :title, "Practice matching" %>
-<% if !logged_in? %>
-  <h1>Practice matching</h1>
-  <P>練習試合のマッチングアプリです。<br>
-     練習試合の募集に対して応募できたり<br>
-     募集をかけることができます！<br>
-     以下使い方になります！！</p>
-<% end %>
-
-<%= render 'form', practice_match: @practice_match, q: @q, url: practice_matches_path %>
-
-<div id="practice_matches">
-  <% @practice_matches.each do |practice_match| %>
-    <%= render partial: "practice_match", locals: { practice_match: practice_match } %>
-    
-  <% end %>
-</div>
-
-<% if !logged_in? %>
-  <div class="login-prompt">
-    <p>ログイン・新規登録をして始めましょう！</p>
-    <div class="login-buttons">
-      <%= link_to "ログイン", login_path, class: 'btn btn-login' %>
-      <%= link_to "新規登録", new_user_path, class: 'btn btn-signup' %>
+<% unless logged_in? %>
+  <section class="pm-hero">
+    <div class="pm-hero-inner">
+      <h1>練習試合の相手、<br>電話もDMもなしで。</h1>
+      <p>相手を募集するチームと、試合をしたいチームをつなぎます。地域・競技・年代で探して、見つけたらその場で応募。日程の相談はチャットでできます。</p>
+      <div class="pm-hero-actions">
+        <%= link_to "無料で登録する", new_user_path, class: "btn btn-primary btn-lg-wide" %>
+        <%= link_to "ログイン", login_path, class: "btn btn-outline-light btn-lg-wide" %>
+      </div>
     </div>
-  </div>
+  </section>
 <% end %>
 
+<main class="pm-page">
+  <div class="pm-board">
+    <aside class="pm-board-side">
+      <%= render 'form', practice_match: @practice_match, q: @q, url: practice_matches_path %>
+    </aside>
 
-<%= render 'layouts/footer' %>
+    <section aria-labelledby="board-title">
+      <div class="pm-board-head">
+        <div>
+          <h1 class="pm-title" id="board-title">募集中の練習試合</h1>
+        </div>
+        <div class="pm-count"><%= @practice_matches.size %><small>件</small></div>
+      </div>
 
-<style>
-    .btn {
-      margin: 30px 15px;
-      padding: 10px 15px;
-      border: 1px solid #ccc; /* 薄いグレーのボーダー */
-      border-radius: 4px;
-      background-color: #faa61a;
-      color: white;
-    }
+      <% if @practice_matches.any? %>
+        <div class="pm-cards" id="practice_matches">
+          <% @practice_matches.each do |practice_match| %>
+            <%= render partial: "practice_match", locals: { practice_match: practice_match } %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="pm-empty">
+          <% if params[:q].present? %>
+            <p>この条件に合う募集はありません。条件を減らして探してみてください。</p>
+            <%= link_to "条件をクリア", practice_matches_path, class: "btn btn-outline-primary" %>
+          <% else %>
+            <p>まだ募集がありません。最初の募集を出してみましょう。</p>
+            <%= link_to "練習試合を募集する", logged_in? ? new_practice_match_path : new_user_path, class: "btn btn-primary" %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  </div>
+</main>
 
-    .login-prompt {
-      text-align: center;
-      background-color: #f8f9fa;
-      padding: 2rem;
-      border-radius: 12px;
-      margin: 2rem auto;
-      max-width: 500px;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
-    }
-
-    .login-prompt p {
-      font-size: 1.25rem;
-      font-weight: 600;
-      margin-bottom: 1.5rem;
-      color: #333;
-    }
-
-    .login-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-    }
-
-    .btn-login, .btn-signup {
-      padding: 0.5rem 1.5rem;
-      font-size: 1rem;
-      border-radius: 8px;
-      min-width: 120px;
-      transition: all 0.2s ease-in-out;
-    }
-
-    .btn-login {
-      background-color: #0d6efd;
-      color: white;
-      border: none;
-    }
-
-    .btn-login:hover {
-      background-color: #0b5ed7;
-    }
-
-    .btn-signup {
-      background-color: white;
-      color: #0d6efd;
-      border: 2px solid #0d6efd;
-    }
-
-    .btn-signup:hover {
-      background-color: #e9f1ff;
-    }
-</style>

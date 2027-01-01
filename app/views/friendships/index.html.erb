@@ -1,0 +1,42 @@
+<% content_for :title, "友達｜Practice Matching" %>
+
+<main class="pm-page">
+  <div class="pm-narrow">
+    <div class="pm-board-head">
+      <h1 class="pm-title">友達</h1>
+      <%= link_to search_path, class: "btn btn-primary" do %><i class="fas fa-search"></i> 友達を探す<% end %>
+    </div>
+
+    <% if @requests.any? %>
+      <section class="pm-user-section">
+        <h2>届いた申請</h2>
+        <div class="pm-user-list">
+          <% @requests.each do |req| %><%= render "users/user_row", user: req.requester, friendship: req %><% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <section class="pm-user-section">
+      <h2>友達 <small class="pm-count-s"><%= @friends.size %>人</small></h2>
+      <% if @friends.any? %>
+        <div class="pm-user-list">
+          <% @friends.each do |u| %><%= render "users/user_row", user: u %><% end %>
+        </div>
+      <% else %>
+        <div class="pm-empty">
+          <p>まだ友達はいません。おすすめから探してみましょう。</p>
+          <%= link_to "友達を探す", search_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </section>
+
+    <% if @sent.any? %>
+      <section class="pm-user-section">
+        <h2>送った申請</h2>
+        <div class="pm-user-list">
+          <% @sent.each do |req| %><%= render "users/user_row", user: req.addressee, friendship: req %><% end %>
+        </div>
+      </section>
+    <% end %>
+  </div>
+</main>

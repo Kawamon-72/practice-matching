@@ -1,11 +1,19 @@
 class PracticeMatchesController < ApplicationController
   before_action :set_practice_match, only: %i[ show edit update destroy ]
   before_action :require_login, only: [:create, :update, :destroy]
+  before_action :ensure_owner, only: %i[ edit update destroy ]
   skip_before_action :require_login, only: %i[index]
   # GET /practice_matches or /practice_matches.json
   def index
     @q = PracticeMatch.ransack(params[:q])
-    @practice_matches = @q.result(distinct: true).includes(:user)
+    @practice_matches = @q.result(distinct: true).includes(:prefecture_tags, :city_tags, user: { profile: [:sports_tags, :genre_generation_tags] })
+  end
+
+  # GET /practice_matches/mine 自分が募集した一覧
+  def mine
+    @practice_matches = current_user.own_practice_matches
+                                    .includes(:prefecture_tags, :city_tags, :user_practice_matches)
+                                    .order(schedule: :asc)
   end
 
   # GET /practice_matches/1 or /practice_matches/1.json
@@ -43,7 +51,7 @@ class PracticeMatchesController < ApplicationController
       redirect_to root_path, notice: '募集が作成されました。'
     else
       Rails.logger.debug "==== PracticeMatch save errors: #{@practice_match.errors.full_messages} ===="
-      render :new
+      render :new, status: :unprocessable_entity
     end
   end
 
@@ -72,13 +80,22 @@ class PracticeMatchesController < ApplicationController
   # DELETE /practice_matches/1 or /practice_matches/1.json
   def destroy
     @practice_match.destroy!
-    redirect_to root_path, status: :see_other, notice: "練習試合募集を削除しました。" 
+    # 「自分の募集一覧」から削除した場合は一覧に戻る
+    back_path = params[:from] == "mine" ? mine_practice_matches_path : root_path
+    redirect_to back_path, status: :see_other, notice: "練習試合募集を削除しました。"
   end
 
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_practice_match
       @practice_match = PracticeMatch.find(params[:id])
+    end
+
+    # 募集の作成者以外は編集・更新・削除できないようにする
+    def ensure_owner
+      return if @practice_match.user_id == current_user&.id
+
+      redirect_to practice_match_path(@practice_match), alert: "他のユーザーの募集は編集・削除できません。"
     end
 
     # Only allow a list of trusted parameters through.コメント ストパラフォームのやつも作成？

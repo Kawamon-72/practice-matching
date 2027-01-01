@@ -1,0 +1,23 @@
+<% content_for :title, "みんなの日記｜Practice Matching" %>
+
+<main class="pm-page">
+  <div class="pm-board-head">
+    <div>
+      <h1 class="pm-title">練習日記</h1>
+      <p class="pm-sub">公開された日記とリポストが新しい順に並びます。</p>
+    </div>
+    <%= link_to "＋ 日記を書く", new_diary_path, class: "btn btn-primary" %>
+  </div>
+  <%= render "tabs", current: :all %>
+
+  <% if @page.items.any? %>
+    <div class="pm-feed">
+      <%= render "feed", page: @page %>
+    </div>
+  <% else %>
+    <div class="pm-empty">
+      <p>公開された日記はまだありません。最初の1件を書いてみましょう。</p>
+      <%= link_to "日記を書く", new_diary_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</main>

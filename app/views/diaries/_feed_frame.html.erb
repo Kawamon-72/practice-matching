@@ -1,0 +1,3 @@
+<%= turbo_frame_tag "feed-#{params[:cursor]}", class: "pm-feed-more" do %>
+  <%= render "diaries/feed", page: page, show_author: local_assigns.fetch(:show_author, true) %>
+<% end %>
