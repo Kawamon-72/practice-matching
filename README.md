@@ -1,4 +1,88 @@
-# practice-matching
+# Practice Matching
+
+**練習試合の相手探しから、チームの予定・振り返りまで。**
+電話やDMを何往復もしなくても、練習試合の相手を見つけて応募・連絡ができるアプリです。
+個人の日記と、チームの予定・出欠・振り返りもまとめて管理できます。
+
+RUNTEQ 卒業制作。
+
+![トップページ](docs/screenshots/pc_top_guest.png)
+
+## 画面と機能
+
+### 練習試合のマッチング
+
+| 募集の一覧 | 募集の詳細 | 募集の作成（地図） |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/matches.png" width="240" alt="募集の一覧"> | <img src="docs/screenshots/match_detail.png" width="240" alt="募集の詳細"> | <img src="docs/screenshots/match_form_map.png" width="240" alt="募集の作成と地図"> |
+
+- 試合日・会場・エリアを入れて練習試合の相手を募集できます。都道府県・市区町村・競技・年代・試合日で絞り込んで探せます
+- 応募するとその場でマッチングが成立し、相手とチャットで日程や詳細を相談できます
+- 個人としても、チーム（管理者・監督・コーチ）としても募集・応募できます。チームどうしで決まった試合は、両チームの予定に自動で入ります
+- 会場名を入れると地図にピンが立ち、ずれていればドラッグで直せます。詳細画面から Google マップでも開けます
+- 募集は X・Facebook・Threads・Instagram・LINE にシェアできます。SNSから来た人は、ログインしなくても募集を見られます
+
+### 日記とマイページ
+
+| 日記 | マイページ（ToDo・目標） |
+|:---:|:---:|
+| <img src="docs/screenshots/diaries.png" width="240" alt="日記"> | <img src="docs/screenshots/mypage.png" width="240" alt="マイページ"> |
+
+- 練習内容・反省点・次に活かすことを項目ごとに書き、写真・動画も添えられます
+- 日記ごとに公開・非公開を選べて、あとからワンタップで切り替えられます
+- 公開した日記は「みんなの日記」に新しい順で流れ、いいね・リポストができます。下までスクロールすると続きを読み込みます
+- マイページでは、日ごとのワークアウト ToDo と、1ヶ月の目標・目標・できるようになりたいことを自分だけで管理できます
+
+### チーム（グループ）
+
+| 予定 | 出欠 | 振り返り | グループチャット |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/team_schedule.png" width="200" alt="チームの予定"> | <img src="docs/screenshots/team_event.png" width="200" alt="出欠"> | <img src="docs/screenshots/team_reviews.png" width="200" alt="振り返り"> | <img src="docs/screenshots/team_chat.png" width="200" alt="グループチャット"> |
+
+- チームを作り、友達を招待するか、参加申請を承認してメンバーを集めます。1人で複数のチームに入れます
+- 役割は「管理者」「監督・コーチ」「メンバー」の3種類です
+- **予定と出欠**：練習・試合の予定を追加するとメンバーに通知され、参加／不参加／未定とひとことで出欠を集められます
+- **振り返り**：練習・試合ごとに、監督・コーチとメンバーが良かった点や課題を書き込めます。監督・コーチの書き込みは目立つように表示します
+- **お知らせ**：予定の追加・変更・中止は、自動でお知らせに載ります。新着には印がつきます
+- **活動の投稿**：公開した投稿はチームの外の人も見られ、みんなの日記にも流れます。非公開の投稿はメンバーだけが見られます
+- メンバー全員のグループチャットがあります
+
+### 友達・通知
+
+| 友達を探す | 通知 |
+|:---:|:---:|
+| <img src="docs/screenshots/friend_search.png" width="240" alt="友達を探す"> | <img src="docs/screenshots/notifications.png" width="240" alt="通知"> |
+
+- 同じ競技・年代・地域の人や、共通の友達がいる人を、おすすめとして表示します
+- 友達申請は、相手が承認すると成立します。友達どうしはチャットができます
+- 鍵アカウントにすると、公開した日記も友達にだけ見えるようになります
+- 応募・友達申請・いいね・リポスト・チームの招待・予定・お知らせが通知で届き、未読の数が下のメニューに出ます
+
+## 使用技術
+
+| 分類 | 使用しているもの |
+|---|---|
+| バックエンド | Ruby 3.2.3 / Ruby on Rails 8.0 |
+| データベース | PostgreSQL 16 |
+| フロントエンド | Hotwire（Turbo）/ JavaScript（esbuild）/ Bootstrap 5 ＋ 独自CSS |
+| ログイン | Sorcery（メール・パスワード、Google ログイン、パスワード再設定） |
+| 画像・動画 | Active Storage（日記・投稿・チームの写真）/ CarrierWave（プロフィール画像） |
+| 地図 | Leaflet ＋ OpenStreetMap、場所の検索に OpenStreetMap（Nominatim）と国土地理院の住所検索 |
+| 検索 | ransack |
+| リアルタイム | Action Cable（チャット） |
+
+## 手元での起動方法
+
+```bash
+bundle install
+yarn install
+bin/rails db:prepare
+bin/dev
+```
+
+起動したら http://localhost:3000 を開いてください。
+
+## 企画書（RUNTEQ卒業制作）
 ### 画面遷移図
 Figma：https://www.figma.com/design/fxT281HkCc1jgIPk6fcBBx/Untitled?node-id=0-1&p=f&t=ucob7PqkjpBKij2H-0
 ER図URL：https://lucid.app/lucidchart/63f551d6-d24e-4460-8202-9db210b61a4c/edit?viewport_loc=-12404%2C-695%2C3395%2C1545%2C0_0&invitationId=inv_fdb70c90-cf0f-4c09-9ac3-709e176c2907
