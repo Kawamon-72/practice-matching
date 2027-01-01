@@ -1,0 +1,19 @@
+<%# locals: user, reasons(任意), friendship(任意) %>
+<% p = user.profile %>
+<div class="pm-user-row">
+  <%= link_to user_path(user), class: "pm-user-main" do %>
+    <% if p&.avatar.present? %>
+      <%= image_tag p.avatar.url, class: "pm-avatar pm-avatar-s", alt: "" %>
+    <% else %>
+      <span class="pm-avatar pm-avatar-s" aria-hidden="true"><%= user.display_name.first %></span>
+    <% end %>
+    <span class="pm-user-text">
+      <span class="pm-user-name"><%= user.display_name %><% if user.locked? %> <i class="fas fa-lock" aria-label="鍵アカウント"></i><% end %></span>
+      <span class="pm-user-meta"><%= [p&.sports_tags&.map(&:name)&.last, p&.genre_generation_tags&.map(&:name)&.last, p&.location].compact_blank.join("／") %></span>
+      <% if local_assigns[:reasons].present? %>
+        <span class="pm-reasons"><% reasons.each do |r| %><span><%= r %></span><% end %></span>
+      <% end %>
+    </span>
+  <% end %>
+  <%= render "users/friend_button", user: user, **(local_assigns.key?(:friendship) ? { friendship: friendship } : {}) %>
+</div>

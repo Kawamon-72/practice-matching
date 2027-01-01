@@ -1,65 +1,84 @@
-<%= render 'layouts/header' %>
+<% profile = @practice_match.user&.profile %>
+<% team_name = profile&.name.presence || "名前未設定" %>
+<% content_for :title, "#{team_name}の練習試合募集" %>
+<% owner = current_user && @practice_match.user_id == current_user.id %>
 
-<div class="practice-match-details container my-4">
-  <h2 class="mb-4 text-center text-primary">練習試合の詳細</h2>
+<main class="pm-page <%= 'pm-has-apply-bar' if logged_in? && !owner %>">
+  <%= link_to "＜ 募集一覧に戻る", practice_matches_path, class: "pm-back" %>
 
-  <div class="card p-4 shadow-sm border-0 rounded-3">
-    <%=
-      {
-        "チーム名" => @practice_match.user&.profile&.name || "未設定",
-        "ジャンル（年代）" => @practice_match.user&.profile&.genre_generation_tags&.map(&:name)&.join(', ') || "未設定",
-        "競技" => @practice_match.user&.profile&.sports_tags&.map(&:name)&.join(', ') || "未設定",
-        "日にち" => (@practice_match.schedule&.strftime('%Y年%m月%d日') || "未設定"),
-        "場所" => @practice_match.place,
-        "都道府県" => @practice_match.prefecture_tags.map(&:name).join(', ') || "未設定",
-        "市区町村" => @practice_match.city_tags.map(&:name).join(', ') || "未設定"
-      }.map do |label, value|
-        content_tag(:div, class: "row mb-2") do
-          concat content_tag(:div, "#{label}：", class: "col-sm-3 fw-bold text-secondary")
-          concat content_tag(:div, value, class: "col-sm-9")
-        end
-      end.join.html_safe
-    %>
+  <div class="pm-detail">
+  <div class="pm-detail-main">
+  <article class="pm-ticket">
+    <div class="pm-ticket-head">
+      <%= match_scoreboard(@practice_match.schedule) %>
+      <div class="pm-ticket-main">
+        <h1><%= team_name %></h1>
+        <% sports = profile&.sports_tags.to_a.map(&:name) %>
+        <% genres = profile&.genre_generation_tags.to_a.map(&:name) %>
+        <% if sports.present? || genres.present? %>
+          <div class="pm-chips">
+            <% sports.each do |name| %><span class="pm-chip pm-chip-sport"><%= name %></span><% end %>
+            <% genres.each do |name| %><span class="pm-chip"><%= name %></span><% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
 
-    <div class="mb-3">
-      <strong class="text-secondary">備考：</strong>
-      <div class="border rounded p-3 bg-light">
+    <div class="pm-ticket-body">
+      <dl class="pm-info">
+        <dt>試合日</dt>
+        <dd><%= @practice_match.schedule ? "#{@practice_match.schedule.strftime('%Y年%-m月%-d日')}（#{PracticeMatchesHelper::WDAYS[@practice_match.schedule.wday]}）" : "未定" %></dd>
+        <dt>場所</dt>
+        <dd><%= @practice_match.place.presence || "未定" %></dd>
+        <dt>エリア</dt>
+        <dd><%= (@practice_match.prefecture_tags.map(&:name) + @practice_match.city_tags.map(&:name)).join(" ").presence || "未設定" %></dd>
+        <% if profile&.location.present? %>
+          <dt>募集者の活動地域</dt>
+          <dd><%= profile.location %></dd>
+        <% end %>
+      </dl>
+
+      <div class="pm-remarks">
+        <h2>備考</h2>
         <%= simple_format(@practice_match.remarks.presence || "備考はありません。") %>
       </div>
     </div>
+  </article>
+
+  <% if owner %>
+    <div class="pm-detail-actions">
+      <%= link_to "募集を編集する", edit_practice_match_path(@practice_match), class: "btn btn-ink" %>
+      <%= button_to "削除", @practice_match, method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: "本当に削除しますか？" } } %>
+    </div>
+  <% elsif logged_in? %>
+    <div class="pm-detail-actions pm-apply-bar">
+      <%= button_to "この募集に応募する", practice_match_likes_path(practice_match_id: @practice_match.id), method: :post, class: "btn btn-primary btn-lg-wide" %>
+    </div>
+  <% else %>
+    <div class="pm-detail-actions">
+      <%= link_to "ログインして応募する", login_path, class: "btn btn-primary btn-lg-wide" %>
+      <%= link_to "新規登録", new_user_path, class: "btn btn-outline-primary btn-lg-wide" %>
+    </div>
+  <% end %>
   </div>
 
-  <div class="text-center my-4">
-    <% if current_user && @practice_match.user_id == current_user.id %>
-      <%= button_to "編集", edit_practice_match_path(@practice_match), class: "btn btn-outline-primary me-2", form: { style: "display: inline" } %>
-      <%= button_to "削除", @practice_match, method: :delete, data: { confirm: "本当に削除しますか？" }, class: "btn btn-outline-danger", form: { style: "display: inline" } %>
-    <% else %>
-      <%= button_to "応募", practice_match_likes_path(practice_match_id: @practice_match.id), method: :post, class: 'btn btn-primary' %>
-    <% end %>
+  <aside class="pm-detail-side">
+    <h2 class="pm-section-title">場所の地図</h2>
+    <div id="map" class="pm-map"></div>
+  </aside>
   </div>
+</main>
 
-  <div class="text-center mt-3">
-    <%= link_to "練習試合一覧", practice_matches_path, class: "btn btn-secondary" %>
-  </div>
-</div>
-
-<%= render 'layouts/footer' %>
-
-<style>
-  .card {
-    background-color: #fff;
+<script>
+  function initMap(){
+    new google.maps.Map(document.getElementById('map'), {
+      center: {
+        lat: <%= @practice_match.latitude.presence || 35.681236 %>,
+        lng: <%= @practice_match.longitude.presence || 139.767125 %>
+      },
+      zoom: 15
+    });
   }
-
-  .fw-bold {
-    font-weight: bold;
-  }
-
-  .text-secondary {
-    color: #6c757d;
-  }
-
-  .btn {
-    min-width: 120px;
-  }
-</style>
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key=<%= ENV['API_KEY'] %>&callback=initMap" async defer></script>
 

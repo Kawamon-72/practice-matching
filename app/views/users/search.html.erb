@@ -1,0 +1,48 @@
+<% content_for :title, "友達を探す｜Practice Matching" %>
+
+<main class="pm-page">
+  <div class="pm-narrow">
+    <h1 class="pm-title">友達を探す</h1>
+    <%= form_with url: search_path, method: :get, class: "pm-searchbar", role: "search" do |f| %>
+      <i class="fas fa-search" aria-hidden="true"></i>
+      <%= f.search_field :q, value: @q, class: "form-control", placeholder: "名前で検索", aria: { label: "名前で検索" }, autofocus: @q.blank? %>
+      <%= f.submit "検索", class: "btn btn-ink", name: nil %>
+    <% end %>
+
+    <% if @requests.any? %>
+      <section class="pm-user-section">
+        <h2>届いた友達申請 <span class="pm-dot is-inline"><%= @requests.size %></span></h2>
+        <div class="pm-user-list">
+          <% @requests.each do |req| %>
+            <%= render "users/user_row", user: req.requester, friendship: req %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <section class="pm-user-section">
+      <% if @q.present? %>
+        <h2>「<%= @q %>」の検索結果</h2>
+        <% if @users.any? %>
+          <div class="pm-user-list">
+            <% @users.each do |user| %><%= render "users/user_row", user: user %><% end %>
+          </div>
+        <% else %>
+          <div class="pm-empty"><p>見つかりませんでした。名前の一部だけでも検索できます。</p></div>
+        <% end %>
+      <% else %>
+        <h2>おすすめ</h2>
+        <p class="pm-sub mb-3">同じ競技・年代・地域の人や、共通の友達がいる人を優先して表示しています。</p>
+        <% if @recommendations.any? %>
+          <div class="pm-user-list">
+            <% @recommendations.each do |rec| %>
+              <%= render "users/user_row", user: rec.user, reasons: rec.reasons %>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="pm-empty"><p>おすすめできる人はまだいません。</p></div>
+        <% end %>
+      <% end %>
+    </section>
+  </div>
+</main>

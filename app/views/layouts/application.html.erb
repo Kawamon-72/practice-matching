@@ -1,37 +1,39 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
   <head>
-    <title><%= content_for(:title) || "Myapp" %></title>
+    <title><%= content_for(:title) || "Practice Matching" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#16233f">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
+    <%# チェック・いいねなどで同じ画面に戻るとき、スクロール位置を保つ %>
+    <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=M+PLUS+1p:wght@400;500;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "theme", "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ja.js"></script>
   </head>
 
-  <body>
-    <% if current_user %>
-      <p>ログイン中：<%= current_user.profile&.name || "未設定" %></p>
-    <% else %>
-      <p>ログインしていません</p>
-    <% end %>
-
+  <body class="<%= 'has-tabbar' if logged_in? %>">
+    <%# ヘッダー・お知らせ・フッター（下部メニュー）は全画面共通 %>
+    <%= render 'layouts/header' %>
+    <div id="flash"><%= render 'layouts/flash' %></div>
     <%= yield %>
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-ENjdO4Dr2bkBIFxQpeo+2mYzj8FQ1YtrDZw0rQufCUM1RTiNyYzidTkN7lC2e5tF"
-      crossorigin="anonymous"
-    ></script>
+    <%= render 'layouts/footer' %>
+    <%# BootstrapのJSは application.js で読み込み済みのため、CDN版（ハッシュ不一致でエラーになっていた）は削除 %>
   </body>
 </html>

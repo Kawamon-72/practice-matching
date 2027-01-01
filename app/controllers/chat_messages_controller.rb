@@ -24,6 +24,7 @@ class ChatMessagesController < ApplicationController
   
   def set_chat_room
     @chat_room = ChatRoom.find(params[:chat_room_id])
+    redirect_to chat_rooms_path, alert: "このチャットには参加できません。" unless @chat_room.accessible_by?(current_user)
   end
   
   def chat_message_params

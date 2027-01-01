@@ -1,5 +1,13 @@
-<%= render 'layouts/header' %>
+<% content_for :title, "プロフィール作成｜Practice Matching" %>
 
-<h1>プロフィール作成</h1>
-
-<%= render 'form', profile: @profile %>
+<main class="pm-page">
+  <div class="pm-form-page">
+    <div class="pm-panel">
+      <div class="pm-panel-head">
+        <h1 class="pm-title">プロフィールを作成</h1>
+        <p class="pm-sub">練習試合の募集や応募、公開した日記に表示されます。</p>
+      </div>
+      <%= render "form", profile: @profile %>
+    </div>
+  </div>
+</main>

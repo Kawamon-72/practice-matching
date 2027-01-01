@@ -1,0 +1,23 @@
+<% content_for :title, "自分の日記｜Practice Matching" %>
+
+<main class="pm-page">
+  <div class="pm-board-head">
+    <div>
+      <h1 class="pm-title">練習日記</h1>
+      <p class="pm-sub">「自分だけ」の日記はほかの人には見えません。</p>
+    </div>
+    <%= link_to "＋ 日記を書く", new_diary_path, class: "btn btn-primary" %>
+  </div>
+  <%= render "tabs", current: :mine %>
+
+  <% if @page.items.any? %>
+    <div class="pm-feed">
+      <%= render "feed", page: @page %>
+    </div>
+  <% else %>
+    <div class="pm-empty">
+      <p>まだ日記がありません。今日の練習を記録してみましょう。</p>
+      <%= link_to "日記を書く", new_diary_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</main>

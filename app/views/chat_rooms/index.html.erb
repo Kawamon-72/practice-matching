@@ -1,34 +1,57 @@
-<%= render 'layouts/header' %>
-<h2>マッチングしたチャット一覧</h2>
+<% content_for :title, "チャット｜Practice Matching" %>
 
-<% @chat_rooms.each do |chat_room| %>
-  <div class="chat-room-link">
-    <% matched_user = chat_room.practice_match.user %>
-    <% matched_user_name = matched_user.profile&.name || "名無しユーザー" %>
-
-    <%= link_to matched_user_name, chat_room_path(chat_room), class: "chat-link" %>
-
+<main class="pm-page">
+  <div class="pm-board-head">
     <div>
-      （日時: <%= chat_room.practice_match.schedule.strftime("%Y/%m/%d") %> /
-      場所: <%= chat_room.practice_match.place %>）
+      <h1 class="pm-title">チャット</h1>
+      <p class="pm-sub">マッチングした相手や友達と連絡できます。</p>
     </div>
   </div>
-<% end %>
 
-<%= render 'layouts/footer' %>
+  <div class="pm-narrow pm-narrow-left">
+    <section class="pm-user-section">
+      <h2>友達</h2>
+      <% if @friend_rooms.any? %>
+        <div class="pm-list">
+          <% @friend_rooms.each do |room| %>
+            <% other = room.users.find { |u| u.id != current_user.id } %>
+            <%= link_to chat_room_path(room), class: "pm-list-item" do %>
+              <span class="pm-list-icon"><i class="fas fa-user-friends"></i></span>
+              <span class="pm-list-body">
+                <span class="pm-list-title d-block"><%= other&.display_name %></span>
+                <span class="pm-list-time d-block">最終更新 <%= l(room.updated_at.to_date, format: :short) %></span>
+              </span>
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="pm-sub">友達のページの「チャット」ボタンから始められます。</p>
+      <% end %>
+    </section>
 
-
-<style>
-  .chat-room-link {
-    padding: 10px;
-    margin-bottom: 10px;
-    background-color: #f4f4f4;
-    border-radius: 8px;
-  }
-
-  .chat-link {
-    font-weight: bold;
-    color: #007bff;
-    text-decoration: none;
-  }
-</style>
+    <section class="pm-user-section">
+      <h2>練習試合</h2>
+      <% if @match_rooms.any? %>
+        <div class="pm-list">
+          <% @match_rooms.each do |chat_room| %>
+            <% match = chat_room.practice_match %>
+            <%= link_to chat_room_path(chat_room), class: "pm-list-item" do %>
+              <span class="pm-list-icon"><i class="fas fa-comments"></i></span>
+              <span class="pm-list-body">
+                <span class="pm-list-title d-block"><%= match.user.display_name %> の募集</span>
+                <span class="pm-list-time d-block">
+                  <%= match.schedule ? match.schedule.strftime("%Y/%m/%d") : "日程未定" %>
+                  <% if match.place.present? %>／<%= match.place %><% end %>
+                </span>
+              </span>
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="pm-sub">マッチングすると、通知画面の「チャットで連絡」から始められます。</p>
+      <% end %>
+    </section>
+  </div>
+</main>

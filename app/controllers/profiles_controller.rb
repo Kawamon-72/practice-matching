@@ -7,6 +7,13 @@ class ProfilesController < ApplicationController
   end
 
   def show
+    # プロフィール未作成のときはエラーにせず作成画面へ
+    return redirect_to(new_profile_path, notice: "先にプロフィールを作成してください。") if @profile.nil?
+
+    # 目標・ToDoは本人だけが見るページ
+    @todo_date = (Date.parse(params[:date]) rescue nil) || Date.current
+    @recent_diaries = current_user.diaries.order(created_at: :desc).includes(:diary_likes, :reposts, user: :profile).with_attached_media.limit(3)
+    @diary_count = current_user.diaries.count
   end
 
   # GET /profiles/new
@@ -71,6 +78,6 @@ class ProfilesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def profile_params
-      params.require(:profile).permit(:user_id, :name, :location, :genre_generation_name, :sports_tags_name, :introduction, :avatar, :avatar_cache)
+      params.require(:profile).permit(:user_id, :name, :location, :genre_generation_name, :sports_tags_name, :introduction, :avatar, :avatar_cache, :is_locked)
     end
 end

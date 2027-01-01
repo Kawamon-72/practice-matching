@@ -1,66 +1,66 @@
-<p style="color: green"><%= notice %></p>
+<% profile = current_user.profile %>
+<% content_for :title, "マイページ｜Practice Matching" %>
 
-<div class="container-profile pt-3">
-  <div class="row">
-    <div class="col-md-10 offset-md-1">
-      <h1 class="float-left mb-20"><%= t('プロフィール詳細画面') %></h1>
-      <table class="table">
-        <tr>
-          <th scope="row" class="name"><%= Profile.human_attribute_name(:チーム名) %></th>
-          <td class="td-name"><%= current_user.profile.name %></td>
-        </tr>
-        <tr>
-          <th scope="row" class="location"><%= Profile.human_attribute_name(:所在地) %></th>
-          <td class="td-location"><%= current_user.profile.location %></td>
-        </tr>
-        <tr>
-          <th scope="row" class= "genre"><%= Profile.human_attribute_name(:ジャンル（年代）) %></th>
-          <td class= "td-genre"><%= current_user.profile.genre_generation_tags.map(&:name).join(', ') %></td>
-        </tr>
-        <tr>
-          <th scope="row" class="sports"><%= Profile.human_attribute_name(:競技名) %></th>
-          <td class="td-sports"><%= current_user.profile.sports_tags.map(&:name).join(', ') %></td>
-        </tr>
-        <tr>
-          <th scope="row" class="introduction"><%= Profile.human_attribute_name(:紹介文) %></th>
-          <td class="td-introduction"><%= current_user.profile.introduction %></td>
-        </tr>
-        <tr>
-          <th scope="row"><%= Profile.human_attribute_name(:画像) %></th>
-          <td><%= image_tag current_user.profile.avatar.url, size: '100x100' %></td>
-        </tr>
-      </table>
+<main class="pm-page">
+  <div class="pm-profile">
+    <aside class="pm-panel pm-profile-card">
+      <% if profile.avatar.present? %>
+        <%= image_tag profile.avatar.url, class: "pm-avatar", alt: "#{profile.name}の画像" %>
+      <% else %>
+        <span class="pm-avatar" aria-hidden="true"><%= profile.name.to_s.first.presence || "?" %></span>
+      <% end %>
+      <h1><%= profile.name.presence || "名前未設定" %></h1>
+      <% sports = profile.sports_tags.map(&:name) %>
+      <% genres = profile.genre_generation_tags.map(&:name) %>
+      <% if sports.present? || genres.present? %>
+        <div class="pm-chips">
+          <% sports.each do |name| %><span class="pm-chip pm-chip-sport"><%= name %></span><% end %>
+          <% genres.each do |name| %><span class="pm-chip"><%= name %></span><% end %>
+        </div>
+      <% end %>
+      <% if profile.location.present? %>
+        <p class="pm-sub"><i class="fas fa-map-marker-alt"></i> <%= profile.location %></p>
+      <% end %>
+      <% if profile.introduction.present? %>
+        <p class="pm-intro pm-profile-intro"><%= profile.introduction %></p>
+      <% end %>
+      <div class="pm-profile-stats">
+        <%= link_to mine_diaries_path do %><strong><%= @diary_count %></strong>日記<% end %>
+        <%= link_to friendships_path do %><strong><%= current_user.friend_ids.size %></strong>友達<% end %>
+        <%= link_to mine_practice_matches_path do %><strong><%= current_user.own_practice_matches.count %></strong>募集<% end %>
+      </div>
+      <div class="pm-profile-actions">
+        <%= link_to "プロフィールを編集", edit_profile_path, class: "btn btn-outline-primary" %>
+      </div>
+    </aside>
 
-    <div class="d-flex justify-content-between">
-        <%= link_to "編集", edit_profile_path, class: 'btn btn-primary' %>
-        <%= link_to "ホーム", root_path, class: 'btn btn-primary' %>
+    <div class="pm-profile-main">
+      <p class="pm-private-note"><i class="fas fa-lock"></i> 目標とToDoは自分だけに表示されます。</p>
+
+      <div class="pm-dash">
+        <%= render "profiles/todo_block", **todo_block_locals(@todo_date) %>
+        <% %w[monthly big skill].each do |kind| %>
+          <%= render "profiles/goal_block", **goal_block_locals(kind) %>
+        <% end %>
+      </div>
+
+      <section class="pm-dash-diary">
+        <div class="pm-block-head">
+          <h2>練習日記</h2>
+          <div class="d-flex gap-2">
+            <% if @diary_count > 0 %><%= link_to "すべて見る", mine_diaries_path, class: "btn btn-outline-primary btn-sm" %><% end %>
+            <%= link_to "＋ 日記を書く", new_diary_path, class: "btn btn-primary btn-sm" %>
+          </div>
+        </div>
+        <% if @recent_diaries.any? %>
+          <div class="pm-feed">
+            <% @recent_diaries.each do |diary| %><%= render "diaries/diary", diary: diary, show_author: true %><% end %>
+          </div>
+        <% else %>
+          <div class="pm-empty"><p>今日の練習や自主練を記録してみましょう。</p></div>
+        <% end %>
+      </section>
+
     </div>
   </div>
-</div>
-
-<style>
-  .table th, .table td {
-    background-color: #fff8ec;
-    border: 1px solid #ddd;
-    padding: 12px 16px;
-    vertical-align: middle;
-  }
-
-  .table th {
-    background-color: #faa61a;
-    color: white;
-    font-weight: bold;
-    text-align: left;
-    width: 30%;
-  }
-
-  .table td {
-    background-color: #fff;
-    color: #333;
-  }
-
-  .rounded-circle {
-    border: 2px solid #ccc;
-    box-shadow: 0 0 8px rgba(0,0,0,0.1);
-  }
-</style>    
+</main>

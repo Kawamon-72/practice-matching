@@ -1,0 +1,60 @@
+<% own = @diary.user_id == current_user.id %>
+<% content_for :title, "#{l(@diary.practiced_on, format: :long)}の日記｜Practice Matching" %>
+
+<main class="pm-page">
+  <div class="pm-diary-page">
+    <%= link_to "＜ 日記一覧", (own ? mine_diaries_path : diaries_path), class: "pm-back" %>
+
+    <article class="pm-panel pm-diary-full">
+      <header class="pm-diary-head">
+        <%= match_scoreboard(@diary.practiced_on, dim_past: false) %>
+        <div class="pm-diary-headtext">
+          <% if own %>
+            <span class="pm-diary-author">自分の日記</span>
+          <% else %>
+            <%= link_to @diary.user.display_name, user_path(@diary.user), class: "pm-diary-author" %>
+          <% end %>
+          <div class="pm-diary-tags">
+            <span class="pm-kind is-<%= @diary.kind %>"><%= @diary.kind_label %></span>
+            <% if own %><%= diary_visibility_badge(@diary) %><% end %>
+          </div>
+        </div>
+      </header>
+
+      <section class="pm-note">
+        <h2>練習内容</h2>
+        <p><%= @diary.content %></p>
+      </section>
+      <% if @diary.reflection.present? %>
+        <section class="pm-note">
+          <h2>反省点</h2>
+          <p><%= @diary.reflection %></p>
+        </section>
+      <% end %>
+      <% if @diary.next_action.present? %>
+        <section class="pm-note is-next">
+          <h2>次に活かすこと</h2>
+          <p><%= @diary.next_action %></p>
+        </section>
+      <% end %>
+
+      <% if @diary.media.attached? %>
+        <section class="pm-media">
+          <% @diary.media.each do |m| %>
+            <%= diary_media_tag(m) %>
+          <% end %>
+        </section>
+      <% end %>
+
+      <div class="pm-diary-full-react"><%= render "reactions", diary: @diary %></div>
+
+      <% if own %>
+        <div class="pm-form-actions">
+          <%= button_to "削除", diary_path(@diary), method: :delete, class: "btn btn-outline-danger",
+                        form: { data: { turbo_confirm: "この日記を削除しますか？写真・動画も消えます。" } } %>
+          <%= link_to "編集する", edit_diary_path(@diary), class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </article>
+  </div>
+</main>

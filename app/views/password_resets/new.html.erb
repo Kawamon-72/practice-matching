@@ -1,7 +1,22 @@
-<%= form_with url: password_resets_path, local: true, method: :post do |form| %>
-  <div class="field">
-    <%= form.label :email %><br />
-    <%= form.text_field :email %>
-    <%= form.submit "送信" %>
+<% content_for :title, "パスワード再設定｜Practice Matching" %>
+
+<main class="pm-page">
+  <div class="pm-auth">
+    <div class="pm-panel">
+      <div class="pm-panel-head">
+        <h1 class="pm-title">パスワードの再設定</h1>
+        <p class="pm-sub">登録したメールアドレスに、再設定用のリンクを送ります。</p>
+      </div>
+      <%= form_with url: password_resets_path, method: :post, class: "pm-fields" do |form| %>
+        <div>
+          <%= form.label :email, "メールアドレス", class: "form-label" %>
+          <%= form.email_field :email, class: "form-control", autocomplete: "email", required: true %>
+        </div>
+        <%= form.submit "再設定メールを送る", class: "btn btn-primary btn-lg-wide" %>
+      <% end %>
+      <div class="pm-auth-links">
+        <%= link_to "＜ ログイン画面に戻る", login_path %>
+      </div>
+    </div>
   </div>
-<% end %>
+</main>

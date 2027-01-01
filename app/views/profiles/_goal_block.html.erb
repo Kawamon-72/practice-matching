@@ -1,0 +1,39 @@
+<%# locals: kind, title, goals, placeholder, target_month, past — 目標の欄（追加・チェックはこの欄だけ書き換える） %>
+<section class="pm-panel pm-block" id="goal-block-<%= kind %>">
+  <div class="pm-block-head">
+    <h2><%= title %></h2>
+    <% if kind == "monthly" %><span class="pm-block-sub"><%= target_month.year %>年<%= target_month.month %>月</span><% end %>
+  </div>
+  <ul class="pm-checks">
+    <% goals.each do |goal| %>
+      <li class="<%= 'is-done' if goal.achieved? %>">
+        <%= form_with model: goal, method: :patch, class: "pm-check-form" do |f| %>
+          <%= f.hidden_field :achieved, value: "0", id: nil %>
+          <%= f.check_box :achieved, { id: "goal_done_#{goal.id}", onchange: "this.form.requestSubmit()", aria: { label: "#{goal.title}を達成" } }, "1", nil %>
+          <label for="goal_done_<%= goal.id %>"><%= goal.title %></label>
+        <% end %>
+        <%= button_to goal_path(goal), method: :delete, class: "pm-check-del", aria: { label: "#{goal.title}を削除" },
+                      form: { data: { turbo_confirm: "「#{goal.title}」を削除しますか？" } } do %><i class="fas fa-times"></i><% end %>
+      </li>
+    <% end %>
+  </ul>
+  <%= form_with model: Goal.new, class: "pm-add", id: "goal-add-#{kind}" do |f| %>
+    <%= f.hidden_field :kind, value: kind, id: nil %>
+    <% if kind == "monthly" %><%= f.hidden_field :target_month, value: target_month, id: nil %><% end %>
+    <%= f.text_field :title, id: "goal-add-title-#{kind}", class: "form-control", placeholder: placeholder, required: true, maxlength: 100, aria: { label: "#{title}を入力" } %>
+    <button type="submit" class="btn btn-ink" aria-label="<%= title %>に追加"><i class="fas fa-plus"></i></button>
+  <% end %>
+  <% if past.present? %>
+    <details class="pm-past">
+      <summary>これまでの1ヶ月の目標</summary>
+      <% past.group_by(&:target_month).each do |month, list| %>
+        <p class="pm-past-month"><%= month.year %>年<%= month.month %>月</p>
+        <ul class="pm-past-list">
+          <% list.each do |g| %>
+            <li class="<%= 'is-done' if g.achieved? %>"><i class="fas <%= g.achieved? ? 'fa-check-circle' : 'fa-circle' %>"></i> <%= g.title %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    </details>
+  <% end %>
+</section>

@@ -1,0 +1,4 @@
+<nav class="pm-seg" aria-label="日記の切り替え">
+  <%= link_to "みんなの日記", diaries_path, class: ("is-active" if current == :all), aria: { current: (current == :all ? "page" : nil) } %>
+  <%= link_to "自分の日記", mine_diaries_path, class: ("is-active" if current == :mine), aria: { current: (current == :mine ? "page" : nil) } %>
+</nav>

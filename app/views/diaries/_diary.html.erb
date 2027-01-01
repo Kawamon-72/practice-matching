@@ -1,0 +1,59 @@
+<%# Facebookのような縦長の投稿カード。locals: diary, reposted_by(任意) %>
+<% reposted_by = local_assigns[:reposted_by] %>
+<% author = diary.user %>
+<% own = diary.user_id == current_user.id %>
+<% author_path = own ? profile_path : user_path(author) %>
+<% media = diary.media.to_a %>
+<article class="pm-post">
+  <% if reposted_by %>
+    <p class="pm-post-repost"><i class="fas fa-retweet"></i>
+      <%= reposted_by.id == current_user.id ? "あなた" : link_to(reposted_by.display_name, user_path(reposted_by)) %>がリポストしました
+    </p>
+  <% end %>
+
+  <header class="pm-post-head">
+    <%= link_to author_path, class: "pm-post-avatar", tabindex: -1, aria: { hidden: true } do %><%= user_avatar(author) %><% end %>
+    <div class="pm-post-who">
+      <%= link_to author.display_name, author_path, class: "pm-post-name" %>
+      <span class="pm-post-meta">
+        <%= link_to diary_path(diary), class: "pm-post-date" do %><%= l(diary.practiced_on, format: :short) %>（<%= PracticeMatchesHelper::WDAYS[diary.practiced_on.wday] %>）の練習<% end %>
+        <span class="pm-kind is-<%= diary.kind %>"><%= diary.kind_label %></span>
+        <% if own %><%= diary_visibility_badge(diary) %><% end %>
+        <% if author.locked? %><span class="pm-vis"><i class="fas fa-lock"></i> 鍵</span><% end %>
+      </span>
+    </div>
+    <% if own %>
+      <%= link_to edit_diary_path(diary), class: "pm-post-edit", aria: { label: "この日記を編集" } do %><i class="fas fa-pen"></i><% end %>
+    <% end %>
+  </header>
+
+  <div class="pm-post-body">
+    <p class="pm-post-text"><%= truncate(diary.content, length: 240, omission: "…") %><% if diary.content.length > 240 %> <%= link_to "続きを読む", diary_path(diary), class: "pm-more" %><% end %></p>
+    <% if diary.reflection.present? %>
+      <div class="pm-post-note"><span>反省点</span><%= truncate(diary.reflection, length: 160) %></div>
+    <% end %>
+    <% if diary.next_action.present? %>
+      <div class="pm-post-note is-next"><span>次に活かすこと</span><%= truncate(diary.next_action, length: 160) %></div>
+    <% end %>
+  </div>
+
+  <% if media.any? %>
+    <% shown = media.first(4) %>
+    <div class="pm-post-media count-<%= [shown.size, 4].min %>">
+      <% shown.each_with_index do |m, i| %>
+        <div class="pm-post-cell">
+          <% if m.video? %>
+            <%= diary_media_tag(m) %>
+          <% else %>
+            <%= link_to diary_path(diary), tabindex: -1 do %><%= diary_media_tag(m) %><% end %>
+          <% end %>
+          <% if i == 3 && media.size > 4 %>
+            <%= link_to "+#{media.size - 4}", diary_path(diary), class: "pm-post-more", aria: { label: "ほか#{media.size - 4}件を見る" } %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render "diaries/reactions", diary: diary %>
+</article>

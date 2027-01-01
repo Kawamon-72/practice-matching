@@ -37,7 +37,7 @@ class PasswordResetsController < ApplicationController
       redirect_to(root_path, :notice => 'パスワードの変更に成功しました')
     else
       flash.now[:danger] = 'パスワードの変更に失敗しました'
-      render :edit
+      render :edit, status: :unprocessable_entity
     end
   end
 end

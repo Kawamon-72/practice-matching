@@ -1,31 +1,24 @@
-# app/views/password_resets/edit.html.erb
-<h1>パスワード再設定画面</h1>
-<%= form_for @user, :url => password_reset_path(@token), :html => {:method => :put} do |f| %>
-  <% if @user.errors.any? %>
-    <div id="error_explanation">
-      <h2><%= pluralize(@user.errors.count, "error") %> prohibited this user from being saved:</h2>
-    
-      <ul>
-      <% @user.errors.full_messages.each do |msg| %>
-        <li><%= msg %></li>
+<% content_for :title, "新しいパスワード｜Practice Matching" %>
+
+<main class="pm-page">
+  <div class="pm-auth">
+    <div class="pm-panel">
+      <div class="pm-panel-head">
+        <h1 class="pm-title">新しいパスワードを設定</h1>
+        <p class="pm-sub"><%= @user.email %></p>
+      </div>
+      <%= form_with model: @user, url: password_reset_path(@token), method: :put, class: "pm-fields" do |f| %>
+        <%= render "shared/form_errors", record: @user %>
+        <div>
+          <%= f.label :password, "新しいパスワード", class: "form-label" %>
+          <%= f.password_field :password, class: "form-control", autocomplete: "new-password", required: true %>
+        </div>
+        <div>
+          <%= f.label :password_confirmation, "新しいパスワード（確認用）", class: "form-label" %>
+          <%= f.password_field :password_confirmation, class: "form-control", autocomplete: "new-password", required: true %>
+        </div>
+        <%= f.submit "パスワードを変更する", class: "btn btn-primary btn-lg-wide" %>
       <% end %>
-      </ul>
     </div>
-  <% end %>
-    
-  <div class="field">
-    <%= f.label :email %><br />
-    <%= @user.email %>
   </div>
-  <div class="field">
-    <%= f.label :パスワード %><br />
-    <%= f.password_field :password %>
-  </div>
-  <div class="field">
-    <%= f.label :確認用パスワード %><br />
-    <%= f.password_field :password_confirmation %>
-  </div>
-  <div class="actions">
-    <%= f.submit %>
-  </div>
-<% end %>
+</main>

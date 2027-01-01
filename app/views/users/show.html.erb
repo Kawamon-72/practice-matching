@@ -1,0 +1,41 @@
+<% p = @user.profile %>
+<% content_for :title, "#{@user.display_name}｜Practice Matching" %>
+
+<main class="pm-page">
+  <div class="pm-profile">
+    <aside class="pm-panel pm-profile-card">
+      <% if p&.avatar.present? %>
+        <%= image_tag p.avatar.url, class: "pm-avatar", alt: "#{@user.display_name}の画像" %>
+      <% else %>
+        <span class="pm-avatar" aria-hidden="true"><%= @user.display_name.first %></span>
+      <% end %>
+      <h1><%= @user.display_name %><% if @user.locked? %> <i class="fas fa-lock pm-lock" aria-label="鍵アカウント"></i><% end %></h1>
+      <% if p %>
+        <div class="pm-chips">
+          <% p.sports_tags.each do |t| %><span class="pm-chip pm-chip-sport"><%= t.name %></span><% end %>
+          <% p.genre_generation_tags.each do |t| %><span class="pm-chip"><%= t.name %></span><% end %>
+        </div>
+        <% if p.location.present? %><p class="pm-sub"><i class="fas fa-map-marker-alt"></i> <%= p.location %></p><% end %>
+        <% if p.introduction.present? && !@hidden %><p class="pm-intro pm-profile-intro"><%= p.introduction %></p><% end %>
+      <% end %>
+      <div class="pm-profile-actions">
+        <%= render "users/friend_button", user: @user, friendship: @friendship %>
+      </div>
+    </aside>
+
+    <div class="pm-profile-main">
+      <h2>練習日記</h2>
+      <% if @hidden %>
+        <div class="pm-empty">
+          <p><i class="fas fa-lock"></i> 鍵アカウントです。友達になると日記を見られます。</p>
+        </div>
+      <% elsif @page.items.any? %>
+        <div class="pm-feed">
+          <%= render "diaries/feed", page: @page %>
+        </div>
+      <% else %>
+        <div class="pm-empty"><p>公開されている日記はありません。</p></div>
+      <% end %>
+    </div>
+  </div>
+</main>

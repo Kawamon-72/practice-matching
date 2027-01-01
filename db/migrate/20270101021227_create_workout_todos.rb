@@ -1,0 +1,12 @@
+class CreateWorkoutTodos < ActiveRecord::Migration[8.0]
+  def change
+    create_table :workout_todos do |t|
+      t.references :user, null: false, foreign_key: true
+      t.string :title, null: false
+      t.date :due_on, null: false
+      t.boolean :done, null: false, default: false
+
+      t.timestamps
+    end
+  end
+end

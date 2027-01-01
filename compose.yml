@@ -28,11 +28,14 @@ services:
       - node_modules:/myapp/node_modules
     environment:
       TZ: Asia/Tokyo
+      DB_HOST: db
     ports:
       - "3000:3000"
     depends_on:
       db:
         condition: service_healthy
+    env_file:
+      - .env
 volumes:
   bundle_data:
   postgresql_data:
