@@ -34,6 +34,8 @@ Rails.application.routes.draw do
   # 練習日記（公開分はみんなの一覧に出る）
   resources :diaries do
     get :mine, on: :collection
+    # 公開・非公開の切り替え
+    patch :visibility, on: :member
     # いいね・リポスト（公開日記・鍵なしのときだけ）
     resource :like, only: %i[create destroy], controller: "diary_likes"
     resource :repost, only: %i[create destroy]
@@ -45,6 +47,23 @@ Rails.application.routes.draw do
   # 友達検索（おすすめ表示）と友達一覧・申請
   get "search", to: "users#search", as: :search
   resources :friendships, only: %i[index create update destroy]
+  # チーム（グループ）
+  resources :teams do
+    member do
+      get :members
+      get :reviews
+      post :chat
+    end
+    # 招待・参加申請・承認・役割変更・脱退
+    resources :memberships, only: %i[create update destroy], controller: "team_memberships"
+    resources :events, controller: "team_events", except: %i[index] do
+      resource :attendance, only: %i[update], controller: "team_event_attendances"
+      resources :reviews, only: %i[create destroy], controller: "team_event_reviews"
+    end
+    resources :announcements, only: %i[index new create destroy], controller: "team_announcements"
+    # 活動の投稿（編集・削除・表示は日記と同じ画面を使う）
+    resources :posts, only: %i[index new create], controller: "team_posts"
+  end
   # 目標・ワークアウトToDo（本人だけが見られる）
   resources :goals, only: %i[create update destroy]
   resources :workout_todos, only: %i[create update destroy]

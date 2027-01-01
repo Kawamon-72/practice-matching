@@ -4,7 +4,7 @@
   <div class="pm-form-page">
     <div class="pm-panel">
       <div class="pm-panel-head">
-        <h1 class="pm-title">日記を編集</h1>
+        <h1 class="pm-title"><%= @diary.team_post? ? "#{@diary.team.name} の投稿を編集" : "日記を編集" %></h1>
         <p class="pm-sub">写真・動画は追加も削除もできます。</p>
       </div>
       <%= render "form", diary: @diary %>

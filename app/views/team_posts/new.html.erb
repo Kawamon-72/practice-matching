@@ -1,0 +1,13 @@
+<% content_for :title, "活動を投稿｜#{@team.name}" %>
+<main class="pm-page">
+  <div class="pm-form-page">
+    <%= link_to "＜", team_posts_path(@team), class: "pm-back pm-back-icon", aria: { label: "投稿一覧に戻る" } %>
+    <div class="pm-panel">
+      <div class="pm-panel-head">
+        <h1 class="pm-title">活動を投稿</h1>
+        <p class="pm-sub"><%= @team.name %> として投稿します。写真・動画もつけられます。</p>
+      </div>
+      <%= render "diaries/form", diary: @diary, url: team_posts_path(@team) %>
+    </div>
+  </div>
+</main>

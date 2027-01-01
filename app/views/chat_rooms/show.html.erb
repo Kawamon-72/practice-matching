@@ -4,11 +4,18 @@
 <main class="pm-page">
   <div class="pm-chat">
     <div class="pm-chat-head">
-      <%= link_to "＜", chat_rooms_path, class: "pm-back pm-back-icon", aria: { label: "チャット一覧に戻る" } %>
-      <% if match %>
+      <% team = @chat_room.team %>
+      <%= link_to "＜", (team ? team_path(team) : chat_rooms_path), class: "pm-back pm-back-icon", aria: { label: team ? "チームに戻る" : "チャット一覧に戻る" } %>
+      <% if team %>
+        <%= team_mark(team) %>
+        <div>
+          <h1><%= team.name %></h1>
+          <span class="pm-list-time">メンバー <%= team.memberships.active.count %>人のグループチャット</span>
+        </div>
+      <% elsif match %>
         <%= match_scoreboard(match.schedule) %>
         <div>
-          <h1><%= match.user.display_name %> の募集</h1>
+          <h1><%= match.host_name %> の募集</h1>
           <span class="pm-list-time"><%= link_to "募集の詳細を見る", practice_match_path(match) %></span>
         </div>
       <% else %>

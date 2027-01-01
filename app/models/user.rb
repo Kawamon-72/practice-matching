@@ -16,11 +16,15 @@ class User < ApplicationRecord
   has_many :chat_rooms, through: :chat_room_users
   has_many :chat_messages
   has_many :authentications, dependent: :destroy
-  has_many :diaries, dependent: :destroy
+  # 個人の日記（チームの活動の投稿は含めない）
+  has_many :diaries, -> { where(team_id: nil) }, dependent: :destroy
+  has_many :team_posts, -> { where.not(team_id: nil) }, class_name: "Diary", dependent: :destroy
   has_many :goals, dependent: :destroy
   has_many :workout_todos, dependent: :destroy
   has_many :diary_likes, dependent: :destroy
   has_many :reposts, dependent: :destroy
+  has_many :team_memberships, dependent: :destroy
+  has_many :teams, -> { merge(TeamMembership.active) }, through: :team_memberships
 
   def unread_notifications_count
     @unread_notifications_count ||= Notification.unread_for(self).count
@@ -56,6 +60,17 @@ class User < ApplicationRecord
 
   def incoming_friend_requests
     received_friendships.pending
+  end
+
+  # ---- チーム ----
+  # 管理者・監督として動けるチーム（チームでの募集・応募に使う）
+  def staff_teams
+    Team.joins(:memberships).merge(TeamMembership.active.where(role: %i[admin coach])).where(team_memberships: { user_id: id })
+  end
+
+  # チームの新着（予定・お知らせ）と届いている招待の合計：下のメニューの印に使う
+  def team_badge_count
+    @team_badge_count ||= team_memberships.active.includes(:team).sum(&:unread_count) + team_memberships.invited.count
   end
 
   # 鍵アカウントかどうか

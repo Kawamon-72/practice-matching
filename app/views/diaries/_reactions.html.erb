@@ -15,10 +15,10 @@
                   aria: { pressed: reposted, label: reposted ? "リポストを取り消す（#{reposts}件）" : "リポストする（#{reposts}件）" } do %>
       <i class="fas fa-retweet"></i><%= reposted ? "リポスト済み" : "リポスト" %><% if reposts.positive? %><span class="pm-react-n"><%= reposts %></span><% end %>
     <% end %>
-  <% elsif diary.user_id == current_user.id && diary.is_public? && !diary.user.locked? %>
+  <% elsif diary.user_id == current_user.id && diary.is_public? && (diary.team_post? || !diary.user.locked?) %>
     <span class="pm-react-count"><i class="fas fa-heart"></i> いいね <%= likes %></span>
     <span class="pm-react-count"><i class="fas fa-retweet"></i> リポスト <%= reposts %></span>
-  <% elsif diary.user.locked? && diary.is_public? %>
+  <% elsif !diary.team_post? && diary.user.locked? && diary.is_public? %>
     <span class="pm-react-note"><i class="fas fa-lock"></i> 鍵アカウントのため、いいね・リポストはできません</span>
   <% end %>
 </div>

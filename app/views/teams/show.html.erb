@@ -1,0 +1,92 @@
+<% content_for :title, "#{@team.name}｜Practice Matching" %>
+
+<main class="pm-page">
+  <div class="pm-narrow">
+    <%= render "teams/head", current: :schedule %>
+
+    <% if @membership&.active? %>
+      <% if @announcement %>
+        <%= link_to team_announcements_path(@team), class: "pm-team-news" do %>
+          <i class="fas fa-bullhorn" aria-hidden="true"></i>
+          <span><strong><%= @announcement.title %></strong><span class="pm-list-time d-block"><%= @announcement.user.display_name %>・<%= time_ago_in_words(@announcement.created_at) %>前</span></span>
+          <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        <% end %>
+      <% end %>
+
+      <section class="pm-user-section">
+        <div class="pm-block-head">
+          <h2>これからの予定</h2>
+          <% if @team.staff?(current_user) %><%= link_to "＋ 予定を追加", new_team_event_path(@team), class: "btn btn-primary btn-sm" %><% end %>
+        </div>
+        <% if @upcoming.any? %>
+          <div class="pm-events"><% @upcoming.each do |event| %><%= render "teams/event_row", event: event, new_ids: @new_event_ids %><% end %></div>
+        <% else %>
+          <div class="pm-empty">
+            <p>これからの予定はまだありません。<%= "練習や試合の予定を追加すると、メンバーに通知されて出欠を集められます。" if @team.staff?(current_user) %></p>
+          </div>
+        <% end %>
+      </section>
+
+      <section class="pm-user-section">
+        <div class="pm-block-head">
+          <h2>チームの練習試合の募集</h2>
+          <% if @team.staff?(current_user) %><%= link_to "＋ 練習試合を募集", new_practice_match_path(team_id: @team.id), class: "btn btn-primary btn-sm" %><% end %>
+        </div>
+        <% if @matches.any? %>
+          <div class="pm-events">
+            <% @matches.each do |m| %>
+              <%= link_to practice_match_path(m), class: "pm-event" do %>
+                <%= match_scoreboard(m.schedule) %>
+                <span class="pm-event-body">
+                  <span class="pm-event-title"><span class="pm-kind is-game">募集中</span><%= m.place.presence || "会場未定" %></span>
+                  <span class="pm-event-meta"><span><i class="fas fa-handshake"></i> 応募 <%= m.user_practice_matches.size %>件</span></span>
+                </span>
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              <% end %>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="pm-sub">チームとして出している募集はありません。<%= "管理者・監督・コーチがチーム名で募集できます。" if @team.staff?(current_user) %></p>
+        <% end %>
+      </section>
+
+      <% if @past.any? %>
+        <section class="pm-user-section">
+          <div class="pm-block-head">
+            <h2>終わった予定</h2>
+            <%= link_to "振り返りを書く", reviews_team_path(@team), class: "btn btn-outline-primary btn-sm" %>
+          </div>
+          <div class="pm-events"><% @past.each do |event| %><%= render "teams/event_row", event: event, new_ids: @new_event_ids %><% end %></div>
+        </section>
+      <% end %>
+    <% else %>
+      <section class="pm-panel pm-team-intro">
+        <% if @team.introduction.present? %><p class="pm-intro"><%= @team.introduction %></p><% end %>
+        <% if @membership&.invited? %>
+          <p class="fw-bold">このチームから招待が届いています。</p>
+          <div class="pm-friend-actions">
+            <%= button_to "参加する", team_membership_path(@team, @membership), method: :patch, class: "btn btn-primary" %>
+            <%= button_to "断る", team_membership_path(@team, @membership), method: :delete, class: "btn btn-outline-primary" %>
+          </div>
+        <% elsif @membership&.requested? %>
+          <p><i class="fas fa-hourglass-half"></i> 参加申請中です。管理者の承認をお待ちください。</p>
+          <%= button_to "申請を取り消す", team_membership_path(@team, @membership), method: :delete, class: "btn btn-outline-primary" %>
+        <% else %>
+          <p class="pm-sub">メンバーになると、予定・出欠・振り返り・チャットを使えます。</p>
+          <%= button_to team_memberships_path(@team), class: "btn btn-primary" do %><i class="fas fa-user-plus"></i> 参加申請する<% end %>
+        <% end %>
+      </section>
+      <section class="pm-user-section">
+        <div class="pm-block-head">
+          <h2>最近の活動</h2>
+          <% if @public_posts.any? %><%= link_to "すべて見る", team_posts_path(@team), class: "btn btn-outline-primary btn-sm" %><% end %>
+        </div>
+        <% if @public_posts.any? %>
+          <div class="pm-feed"><% @public_posts.each do |d| %><%= render "diaries/diary", diary: d %><% end %></div>
+        <% else %>
+          <p class="pm-sub">公開されている投稿はまだありません。</p>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+</main>

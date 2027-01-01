@@ -4,7 +4,7 @@
   <div class="pm-board-head">
     <div>
       <h1 class="pm-title">通知</h1>
-      <p class="pm-sub">練習試合の応募、友達申請、日記へのいいね・リポストが届きます。</p>
+      <p class="pm-sub">練習試合の応募、友達申請、日記へのいいね・リポスト、チームの招待・予定・お知らせが届きます。</p>
     </div>
   </div>
 
@@ -21,7 +21,7 @@
             <span class="pm-list-icon"><i class="fas <%= n.visitor_id == current_user.id ? 'fa-paper-plane' : 'fa-handshake' %>"></i></span>
             <div class="pm-list-body">
               <% if n.visitor_id == current_user.id %>
-                <p><strong><%= match.user.display_name %></strong> の <%= link_to "#{schedule}の募集", practice_match_path(match) %> に応募しました。</p>
+                <p><strong><%= match.host_name %></strong> の <%= link_to "#{schedule}の募集", practice_match_path(match) %> に応募しました。</p>
               <% else %>
                 <p><%= who_link %> から <%= link_to "#{schedule}の募集", practice_match_path(match) %> に応募がありました。</p>
               <% end %>
@@ -60,6 +60,43 @@
               <% end %>
               <span class="pm-list-time"><%= time_ago_in_words(n.created_at) %>前</span>
             </div>
+          <% when *Notification::TEAM_ACTIONS %>
+            <% team = n.team %>
+            <% team_link = link_to(team.name, team_path(team), class: "fw-bold") %>
+            <span class="pm-list-icon is-team"><i class="fas <%= { "team_invite" => "fa-envelope-open-text", "team_request" => "fa-user-plus", "team_join" => "fa-user-check", "team_joined" => "fa-user-check", "team_event" => "fa-calendar-alt", "team_announcement" => "fa-bullhorn" }[n.action] %>"></i></span>
+            <div class="pm-list-body">
+              <% case n.action %>
+              <% when "team_invite" %>
+                <p><%= who_link %> から <%= team_link %> に招待されました。</p>
+              <% when "team_request" %>
+                <p><%= who_link %> から <%= team_link %> に参加申請が届きました。</p>
+              <% when "team_join" %>
+                <p><%= team_link %> への参加が承認されました。</p>
+              <% when "team_joined" %>
+                <p><%= who_link %> が <%= team_link %> に参加しました。</p>
+              <% when "team_event" %>
+                <p><%= team_link %> に予定が追加されました。</p>
+                <% if (ev = n.team_event) %>
+                  <%= link_to team_event_path(team, ev), class: "pm-notice-quote" do %><%= "#{ev.starts_on.month}/#{ev.starts_on.day}（#{PracticeMatchesHelper::WDAYS[ev.starts_on.wday]}）#{ev.kind_label}：#{ev.title}" %><% end %>
+                <% end %>
+              <% when "team_announcement" %>
+                <p><%= team_link %> にお知らせが投稿されました。</p>
+                <% if (an = n.team_announcement) %>
+                  <%= link_to team_announcements_path(team, anchor: dom_id(an)), class: "pm-notice-quote" do %><%= an.title %><% end %>
+                <% end %>
+              <% end %>
+              <span class="pm-list-time"><%= time_ago_in_words(n.created_at) %>前</span>
+            </div>
+            <% if n.action == "team_invite" && (inv = @team_invites[team.id]) %>
+              <div class="pm-friend-actions">
+                <%= button_to "参加する", team_membership_path(team, inv), method: :patch, class: "btn btn-primary btn-sm" %>
+                <%= button_to "断る", team_membership_path(team, inv), method: :delete, class: "btn btn-outline-primary btn-sm" %>
+              </div>
+            <% elsif n.action == "team_event" && n.team_event && !n.team_event.past? %>
+              <%= link_to "出欠を送る", team_event_path(team, n.team_event, anchor: "attendance"), class: "btn btn-primary btn-sm" %>
+            <% elsif n.action == "team_request" %>
+              <%= link_to "申請を見る", members_team_path(team), class: "btn btn-outline-primary btn-sm" %>
+            <% end %>
           <% end %>
         </div>
       <% end %>

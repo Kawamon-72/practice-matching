@@ -1,0 +1,32 @@
+<% content_for :title, "お知らせ｜#{@team.name}" %>
+
+<main class="pm-page">
+  <div class="pm-narrow">
+    <%= render "teams/head", current: :news %>
+    <div class="pm-block-head mt-3">
+      <h2 class="h5 fw-bold mb-0">お知らせ</h2>
+      <% if @team.staff?(current_user) %><%= link_to "＋ お知らせを書く", new_team_announcement_path(@team), class: "btn btn-primary btn-sm" %><% end %>
+    </div>
+    <% if @announcements.any? %>
+      <div class="pm-news-list">
+        <% @announcements.each do |a| %>
+          <% is_new = @new_ids.include?(a.id) %>
+          <article class="pm-news <%= 'is-change' if a.title.start_with?('【予定') %> <%= 'is-new' if is_new %>" id="<%= dom_id(a) %>">
+            <div class="pm-review-head">
+              <h3><% if is_new %><span class="pm-new">NEW</span> <% end %><%= a.title %></h3>
+              <% if @team.staff?(current_user) %>
+                <%= button_to team_announcement_path(@team, a), method: :delete, class: "pm-review-del", aria: { label: "このお知らせを削除" },
+                              form: { data: { turbo_confirm: "このお知らせを削除しますか？" } } do %><i class="fas fa-trash-alt"></i><% end %>
+              <% end %>
+            </div>
+            <% if a.body.present? %><p><%= a.body %></p><% end %>
+            <% if a.team_event %><%= link_to "予定を見る", team_event_path(@team, a.team_event), class: "pm-more-link" %><% end %>
+            <span class="pm-list-time"><%= a.user.display_name %>・<%= l(a.created_at, format: "%-m/%-d %H:%M") %></span>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="pm-empty"><p>お知らせはまだありません。<%= "連絡事項を書くと、メンバー全員に通知されます。" if @team.staff?(current_user) %></p></div>
+    <% end %>
+  </div>
+</main>

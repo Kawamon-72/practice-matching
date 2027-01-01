@@ -1,0 +1,84 @@
+<% content_for :title, "メンバー｜#{@team.name}" %>
+<% admin = @team.admin?(current_user) %>
+
+<main class="pm-page">
+  <div class="pm-narrow">
+    <%= render "teams/head", current: :members %>
+
+    <% if admin && @requested.any? %>
+      <section class="pm-user-section">
+        <h2>参加申請 <small class="pm-count-s"><%= @requested.size %>件</small></h2>
+        <div class="pm-user-list">
+          <% @requested.each do |m| %>
+            <div class="pm-user-row">
+              <%= render "teams/member_main", user: m.user %>
+              <div class="pm-friend-actions">
+                <%= button_to "承認する", team_membership_path(@team, m), method: :patch, class: "btn btn-primary btn-sm" %>
+                <%= button_to "断る", team_membership_path(@team, m), method: :delete, class: "btn btn-outline-primary btn-sm" %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <section class="pm-user-section">
+      <h2>メンバー <small class="pm-count-s"><%= @active.size %>人</small></h2>
+      <div class="pm-user-list">
+        <% @active.each do |m| %>
+          <div class="pm-user-row">
+            <%= render "teams/member_main", user: m.user, membership: m %>
+            <div class="pm-friend-actions">
+              <% if admin %>
+                <%= form_with url: team_membership_path(@team, m), method: :patch, class: "pm-role-form" do %>
+                  <label class="visually-hidden" for="role_<%= m.id %>"><%= m.user.display_name %>さんの役割</label>
+                  <%= select_tag :role, options_for_select(TeamMembership::ROLE_LABELS.map { |k, v| [v, k] }, m.role),
+                                 id: "role_#{m.id}", class: "form-select form-select-sm", onchange: "this.form.requestSubmit()" %>
+                <% end %>
+              <% end %>
+              <% if m.user_id == current_user.id %>
+                <%= button_to "抜ける", team_membership_path(@team, m), method: :delete, class: "btn btn-outline-danger btn-sm",
+                              form: { data: { turbo_confirm: "#{@team.name}を抜けますか？" } } %>
+              <% elsif admin %>
+                <%= button_to team_membership_path(@team, m), method: :delete, class: "btn btn-outline-danger btn-sm", aria: { label: "#{m.user.display_name}さんを外す" },
+                              form: { data: { turbo_confirm: "#{m.user.display_name}さんをチームから外しますか？" } } do %><i class="fas fa-user-minus"></i><% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+
+    <% if admin %>
+      <section class="pm-user-section">
+        <h2>友達を招待する</h2>
+        <% if @invitable.any? %>
+          <div class="pm-user-list">
+            <% @invitable.each do |u| %>
+              <div class="pm-user-row">
+                <%= render "teams/member_main", user: u %>
+                <%= button_to team_memberships_path(@team, user_id: u.id), class: "btn btn-primary btn-sm" do %><i class="fas fa-envelope"></i> 招待<% end %>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="pm-sub">招待できる友達がいません。チームに入ってほしい人と、まず友達になりましょう。<%= link_to "友達を探す", search_path %></p>
+        <% end %>
+      </section>
+
+      <% if @invited.any? %>
+        <section class="pm-user-section">
+          <h2>招待中</h2>
+          <div class="pm-user-list">
+            <% @invited.each do |m| %>
+              <div class="pm-user-row">
+                <%= render "teams/member_main", user: m.user %>
+                <%= button_to "取り消す", team_membership_path(@team, m), method: :delete, class: "btn btn-outline-primary btn-sm" %>
+              </div>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+    <% end %>
+  </div>
+</main>

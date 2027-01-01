@@ -1,12 +1,14 @@
-<%= form_with model: diary, multipart: true do |f| %>
+<% team_post = diary.team_post? %>
+<%= form_with model: diary, url: local_assigns[:url] || (diary.persisted? ? diary_path(diary) : diaries_path), scope: :diary, multipart: true do |f| %>
   <%= render "shared/form_errors", record: diary %>
 
   <div class="pm-form-grid cols-2">
     <div>
-      <%= f.label :practiced_on, "練習日", class: "form-label" %>
+      <%= f.label :practiced_on, (team_post ? "活動日" : "練習日"), class: "form-label" %>
       <%= f.date_field :practiced_on, class: "form-control", required: true, max: Date.current + 1 %>
     </div>
 
+    <% unless team_post %>
     <fieldset>
       <legend class="form-label">練習の種類</legend>
       <div class="pm-choice">
@@ -17,11 +19,15 @@
       </div>
     </fieldset>
 
+    <% end %>
+
     <div class="span-2">
-      <%= f.label :content, "練習内容", class: "form-label" %>
-      <%= f.text_area :content, class: "form-control", rows: 4, required: true, placeholder: "例：ノック100本、ティーバッティング200球、ランニング5km" %>
+      <%= f.label :content, (team_post ? "活動の内容" : "練習内容"), class: "form-label" %>
+      <%= f.text_area :content, class: "form-control", rows: (team_post ? 6 : 4), required: true,
+                      placeholder: (team_post ? "例：今日は紅白戦をしました。新チームになって初めての実戦形式で、みんな声がよく出ていました。" : "例：ノック100本、ティーバッティング200球、ランニング5km") %>
     </div>
 
+    <% unless team_post %>
     <div>
       <%= f.label :reflection, "反省点", class: "form-label" %>
       <%= f.text_area :reflection, class: "form-control", rows: 4, placeholder: "例：逆シングルで捕るときに腰が高くなっていた" %>
@@ -31,6 +37,7 @@
       <%= f.label :next_action, "次に活かすこと", class: "form-label" %>
       <%= f.text_area :next_action, class: "form-control", rows: 4, placeholder: "例：捕る前に一歩目を小さく出して、低い姿勢を保つ" %>
     </div>
+    <% end %>
 
     <div class="span-2">
       <%= f.label :media, "写真・動画", class: "form-label" %>
@@ -55,16 +62,16 @@
         <%= f.check_box :is_public %>
         <span class="pm-switch-ui" aria-hidden="true"></span>
         <span>
-          <strong>みんなの日記に公開する</strong>
-          <span class="pm-hint d-block">オフのときは自分だけが見られます。</span>
+          <strong><%= team_post ? "公開する（ほかのチーム・個人も見られる）" : "みんなの日記に公開する" %></strong>
+          <span class="pm-hint d-block"><%= team_post ? "オフのときはチームのメンバーだけが見られます。" : "オフのときは自分だけが見られます。" %>あとから変更できます。</span>
         </span>
       </label>
     </div>
   </div>
 
   <div class="pm-form-actions">
-    <%= link_to "キャンセル", (diary.persisted? ? diary_path(diary) : mine_diaries_path), class: "btn btn-outline-primary" %>
-    <%= f.submit (diary.persisted? ? "変更を保存" : "日記を投稿する"), class: "btn btn-primary btn-lg-wide" %>
+    <%= link_to "キャンセル", (diary.persisted? ? diary_path(diary) : (team_post ? team_posts_path(diary.team) : mine_diaries_path)), class: "btn btn-outline-primary" %>
+    <%= f.submit (diary.persisted? ? "変更を保存" : (team_post ? "投稿する" : "日記を投稿する")), class: "btn btn-primary btn-lg-wide" %>
   </div>
 <% end %>
 

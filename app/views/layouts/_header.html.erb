@@ -32,6 +32,7 @@
           <%= link_to "日記を書く", new_diary_path %>
           <%= link_to friendships_path do %>友達<% if requests.positive? %> <span class="pm-dot is-inline"><%= requests %></span><% end %><% end %>
           <%= link_to "友達を探す", search_path %>
+          <%= link_to "チーム", teams_path %>
           <hr>
           <%= link_to "利用規約", page_path('read') %>
           <%= link_to "プライバシーポリシー", page_path('policy') %>

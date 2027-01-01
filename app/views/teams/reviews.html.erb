@@ -1,0 +1,46 @@
+<% content_for :title, "振り返り｜#{@team.name}" %>
+
+<main class="pm-page">
+  <div class="pm-narrow">
+    <%= render "teams/head", current: :reviews %>
+    <p class="pm-sub mb-3">練習・試合ごとに、良かった点や課題をチームで書き込みます。監督・コーチもメンバーも書き込めます。</p>
+
+    <% if @events.any? %>
+      <div class="pm-review-events">
+        <% @events.each do |event| %>
+          <section class="pm-review-event">
+            <%= link_to team_event_path(@team, event, anchor: "reviews"), class: "pm-review-event-head" do %>
+              <%= match_scoreboard(event.starts_on, dim_past: false) %>
+              <span class="pm-event-body">
+                <span class="pm-event-title"><span class="pm-kind is-<%= event.kind %>"><%= event.kind_label %></span><%= event.title %></span>
+                <span class="pm-event-meta"><span><i class="far fa-comment-dots"></i> 振り返り <%= event.reviews.size %>件</span></span>
+              </span>
+              <span class="btn btn-primary btn-sm pm-review-write"><i class="fas fa-pen"></i> 書く</span>
+            <% end %>
+            <% if event.reviews.any? %>
+              <ol class="pm-review-list">
+                <% event.reviews.sort_by(&:created_at).last(3).each do |r| %>
+                  <li class="pm-review <%= 'is-coach' if @roles[r.user_id] == 'coach' %>">
+                    <div class="pm-review-head">
+                      <%= link_to r.user.display_name, user_path(r.user, team_id: @team.id), class: "fw-bold" %>
+                      <% if @roles[r.user_id] %><span class="pm-role is-<%= @roles[r.user_id] %>"><%= TeamMembership::ROLE_LABELS[@roles[r.user_id]] %></span><% end %>
+                    </div>
+                    <p><%= truncate(r.content, length: 120) %></p>
+                  </li>
+                <% end %>
+              </ol>
+              <% if event.reviews.size > 3 %><%= link_to "すべての振り返りを見る（#{event.reviews.size}件）", team_event_path(@team, event, anchor: "reviews"), class: "pm-more-link" %><% end %>
+            <% else %>
+              <p class="pm-sub px-1 mb-0">まだ振り返りはありません。</p>
+            <% end %>
+          </section>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="pm-empty">
+        <p>振り返りができる練習・試合はまだありません。予定の日を過ぎると、ここから振り返りを書き込めます。</p>
+        <%= link_to "予定を見る", team_path(@team), class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</main>

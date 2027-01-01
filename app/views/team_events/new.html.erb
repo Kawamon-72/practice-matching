@@ -1,0 +1,13 @@
+<% content_for :title, "予定を追加｜#{@team.name}" %>
+<main class="pm-page">
+  <div class="pm-form-page">
+    <%= link_to "＜", team_path(@team), class: "pm-back pm-back-icon", aria: { label: "チームに戻る" } %>
+    <div class="pm-panel">
+      <div class="pm-panel-head">
+        <h1 class="pm-title">予定を追加</h1>
+        <p class="pm-sub"><%= @team.name %> のメンバー全員に通知され、出欠を集められます。</p>
+      </div>
+      <%= render "form" %>
+    </div>
+  </div>
+</main>

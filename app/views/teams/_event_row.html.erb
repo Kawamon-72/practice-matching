@@ -1,0 +1,28 @@
+<%# locals: event — 予定の1行（日付・種類・時刻・場所・出欠の数／振り返りの数） %>
+<% mine = event.attendances.find { |a| a.user_id == current_user.id } %>
+<% is_new = local_assigns[:new_ids]&.include?(event.id) %>
+<%= link_to team_event_path(event.team_id, event), class: "pm-event #{'is-past' if event.past?} #{'is-new' if is_new}" do %>
+  <%= match_scoreboard(event.starts_on, dim_past: true) %>
+  <span class="pm-event-body">
+    <span class="pm-event-title">
+      <% if is_new %><span class="pm-new">NEW</span><% end %>
+      <span class="pm-kind is-<%= event.kind %>"><%= event.kind_label %></span>
+      <%= event.title %>
+    </span>
+    <span class="pm-event-meta">
+      <% if event.start_time %><span><i class="far fa-clock"></i> <%= event.start_time.strftime("%-H:%M") %></span><% end %>
+      <% if event.place.present? %><span><i class="fas fa-map-marker-alt"></i> <%= event.place %></span><% end %>
+    </span>
+    <% if event.past? %>
+      <span class="pm-event-meta"><span><i class="far fa-comment-dots"></i> 振り返り <%= event.reviews.size %>件</span></span>
+    <% else %>
+      <span class="pm-event-meta">
+        <span class="pm-att-count is-attend">参加 <%= event.attendances.count(&:attend?) %></span>
+        <span class="pm-att-count is-absent">不参加 <%= event.attendances.count(&:absent?) %></span>
+        <span class="pm-att-count is-undecided">未定 <%= event.attendances.count(&:undecided?) %></span>
+        <span class="pm-att-mine <%= mine ? "is-#{mine.status}" : 'is-none' %>"><%= mine ? "あなた：#{mine.status_label}" : "出欠未回答" %></span>
+      </span>
+    <% end %>
+  </span>
+  <i class="fas fa-chevron-right" aria-hidden="true"></i>
+<% end %>

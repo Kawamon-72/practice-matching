@@ -1,0 +1,13 @@
+<% content_for :title, "チームを作る｜Practice Matching" %>
+<main class="pm-page">
+  <div class="pm-form-page">
+    <%= link_to "＜", teams_path, class: "pm-back pm-back-icon", aria: { label: "チーム一覧に戻る" } %>
+    <div class="pm-panel">
+      <div class="pm-panel-head">
+        <h1 class="pm-title">チームを作る</h1>
+        <p class="pm-sub">作った人が管理者になります。作ったあとで友達を招待できます。</p>
+      </div>
+      <%= render "form" %>
+    </div>
+  </div>
+</main>

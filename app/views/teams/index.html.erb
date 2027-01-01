@@ -1,0 +1,83 @@
+<% content_for :title, "チーム｜Practice Matching" %>
+
+<main class="pm-page">
+  <div class="pm-narrow">
+    <div class="pm-board-head">
+      <div>
+        <h1 class="pm-title">チーム</h1>
+        <p class="pm-sub">所属しているチームの予定・出欠・振り返り・チャットをまとめて見られます。</p>
+      </div>
+      <%= link_to "＋ チームを作る", new_team_path, class: "btn btn-primary" %>
+    </div>
+
+    <% if @invitations.any? %>
+      <section class="pm-user-section">
+        <h2>届いている招待</h2>
+        <div class="pm-list">
+          <% @invitations.each do |m| %>
+            <div class="pm-list-item wrap-sm is-unread">
+              <span class="pm-list-icon"><i class="fas fa-envelope-open-text"></i></span>
+              <div class="pm-list-body">
+                <p class="mb-0"><%= link_to m.team.name, team_path(m.team), class: "fw-bold" %> から招待が届いています。</p>
+                <span class="pm-list-time"><%= [m.team.sport, m.team.location].compact_blank.join("／") %></span>
+              </div>
+              <div class="pm-friend-actions">
+                <%= button_to "参加する", team_membership_path(m.team, m), method: :patch, class: "btn btn-primary btn-sm" %>
+                <%= button_to "断る", team_membership_path(m.team, m), method: :delete, class: "btn btn-outline-primary btn-sm" %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <section class="pm-user-section">
+      <h2>所属チーム <small class="pm-count-s"><%= @teams.size %></small></h2>
+      <% if @teams.any? %>
+        <div class="pm-team-list">
+          <% @teams.each do |team| %><%= render "teams/team_card", team: team, membership: @my_memberships[team.id] %><% end %>
+        </div>
+      <% else %>
+        <div class="pm-empty">
+          <p>まだチームに入っていません。チームを作るか、下の検索からチームを探して参加申請しましょう。</p>
+          <%= link_to "チームを作る", new_team_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </section>
+
+    <% if @requests.any? %>
+      <section class="pm-user-section">
+        <h2>参加申請中</h2>
+        <div class="pm-list">
+          <% @requests.each do |m| %>
+            <div class="pm-list-item wrap-sm">
+              <span class="pm-list-icon"><i class="fas fa-hourglass-half"></i></span>
+              <div class="pm-list-body">
+                <p class="mb-0"><%= link_to m.team.name, team_path(m.team), class: "fw-bold" %> の承認を待っています。</p>
+              </div>
+              <%= button_to "申請を取り消す", team_membership_path(m.team, m), method: :delete, class: "btn btn-outline-primary btn-sm" %>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <section class="pm-user-section">
+      <h2>チームを探す</h2>
+      <%= form_with url: teams_path, method: :get, class: "pm-searchbar", data: { turbo_action: "replace" } do %>
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <%= search_field_tag :q, @q, class: "form-control", placeholder: "チーム名・競技・地域で探す", aria: { label: "チームを探す" } %>
+        <%= button_tag type: "submit", class: "btn btn-ink", aria: { label: "検索" } do %><i class="fas fa-search"></i><% end %>
+      <% end %>
+      <% if @found %>
+        <% if @found.any? %>
+          <div class="pm-team-list mt-3">
+            <% @found.each do |team| %><%= render "teams/team_card", team: team %><% end %>
+          </div>
+        <% else %>
+          <p class="pm-sub mt-3">「<%= @q %>」に当てはまるチームは見つかりませんでした。</p>
+        <% end %>
+      <% end %>
+    </section>
+  </div>
+</main>

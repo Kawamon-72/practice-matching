@@ -1,25 +1,30 @@
 <%# Facebookのような縦長の投稿カード。locals: diary, reposted_by(任意) %>
 <% reposted_by = local_assigns[:reposted_by] %>
 <% author = diary.user %>
-<% own = diary.user_id == current_user.id %>
-<% author_path = own ? profile_path : user_path(author) %>
+<% team = diary.team %>
+<% own = diary.editable_by?(current_user) %>
+<% author_path = team ? team_path(team) : (author.id == current_user.id ? profile_path : user_path(author, from: "diaries")) %>
 <% media = diary.media.to_a %>
 <article class="pm-post is-clickable" data-href="<%= diary_path(diary) %>">
   <% if reposted_by %>
     <p class="pm-post-repost"><i class="fas fa-retweet"></i>
-      <%= reposted_by.id == current_user.id ? "あなた" : link_to(reposted_by.display_name, user_path(reposted_by)) %>がリポストしました
+      <%= reposted_by.id == current_user.id ? "あなた" : link_to(reposted_by.display_name, user_path(reposted_by, from: "diaries")) %>がリポストしました
     </p>
   <% end %>
 
   <header class="pm-post-head">
-    <%= link_to author_path, class: "pm-post-avatar", tabindex: -1, aria: { hidden: true } do %><%= user_avatar(author) %><% end %>
+    <%= link_to author_path, class: "pm-post-avatar", tabindex: -1, aria: { hidden: true } do %><%= team ? team_mark(team) : user_avatar(author) %><% end %>
     <div class="pm-post-who">
-      <%= link_to author.display_name, author_path, class: "pm-post-name" %>
+      <%= link_to (team ? team.name : author.display_name), author_path, class: "pm-post-name" %>
       <span class="pm-post-meta">
-        <%= link_to diary_path(diary), class: "pm-post-date" do %><%= l(diary.practiced_on, format: :short) %>（<%= PracticeMatchesHelper::WDAYS[diary.practiced_on.wday] %>）の練習<% end %>
-        <span class="pm-kind is-<%= diary.kind %>"><%= diary.kind_label %></span>
-        <% if own %><%= diary_visibility_badge(diary) %><% end %>
-        <% if author.locked? %><span class="pm-vis"><i class="fas fa-lock"></i> 鍵</span><% end %>
+        <%= link_to diary_path(diary), class: "pm-post-date" do %><%= l(diary.practiced_on, format: :short) %>（<%= PracticeMatchesHelper::WDAYS[diary.practiced_on.wday] %>）の<%= team ? "活動" : "練習" %><% end %>
+        <% if team %>
+          <span class="pm-kind is-team"><i class="fas fa-users"></i> チーム</span>
+        <% else %>
+          <span class="pm-kind is-<%= diary.kind %>"><%= diary.kind_label %></span>
+        <% end %>
+        <% if own %><%= diary_visibility_toggle(diary) %><% elsif team && !diary.is_public? %><%= diary_visibility_badge(diary) %><% end %>
+        <% if !team && author.locked? %><span class="pm-vis"><i class="fas fa-lock"></i> 鍵</span><% end %>
       </span>
     </div>
     <% if own %>

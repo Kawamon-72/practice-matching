@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2027_01_01_082403) do
+ActiveRecord::Schema[8.0].define(version: 2027_01_01_135954) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -75,7 +75,9 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_01_082403) do
     t.bigint "practice_match_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "team_id"
     t.index ["practice_match_id"], name: "index_chat_rooms_on_practice_match_id"
+    t.index ["team_id"], name: "index_chat_rooms_on_team_id", unique: true
   end
 
   create_table "city_tags", force: :cascade do |t|
@@ -94,7 +96,9 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_01_082403) do
     t.boolean "is_public", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "team_id"
     t.index ["is_public", "practiced_on"], name: "index_diaries_on_is_public_and_practiced_on"
+    t.index ["team_id"], name: "index_diaries_on_team_id"
     t.index ["user_id"], name: "index_diaries_on_user_id"
   end
 
@@ -157,8 +161,14 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_01_082403) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "diary_id"
+    t.bigint "team_id"
+    t.bigint "team_event_id"
+    t.bigint "team_announcement_id"
     t.index ["diary_id"], name: "index_notifications_on_diary_id"
     t.index ["practice_match_id"], name: "index_notifications_on_practice_match_id"
+    t.index ["team_announcement_id"], name: "index_notifications_on_team_announcement_id"
+    t.index ["team_event_id"], name: "index_notifications_on_team_event_id"
+    t.index ["team_id"], name: "index_notifications_on_team_id"
     t.index ["visited_id", "checked"], name: "index_notifications_on_visited_id_and_checked"
     t.index ["visited_id"], name: "index_notifications_on_visited_id"
     t.index ["visitor_id"], name: "index_notifications_on_visitor_id"
@@ -174,6 +184,8 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_01_082403) do
     t.string "address"
     t.float "latitude"
     t.float "longitude"
+    t.bigint "team_id"
+    t.index ["team_id"], name: "index_practice_matches_on_team_id"
     t.index ["user_id"], name: "index_practice_matches_on_user_id"
   end
 
@@ -242,12 +254,90 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_01_082403) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "team_announcements", force: :cascade do |t|
+    t.bigint "team_id", null: false
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "team_event_id"
+    t.index ["team_event_id"], name: "index_team_announcements_on_team_event_id"
+    t.index ["team_id"], name: "index_team_announcements_on_team_id"
+    t.index ["user_id"], name: "index_team_announcements_on_user_id"
+  end
+
+  create_table "team_event_attendances", force: :cascade do |t|
+    t.bigint "team_event_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "status", default: 0, null: false
+    t.string "comment"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["team_event_id", "user_id"], name: "index_team_event_attendances_on_team_event_id_and_user_id", unique: true
+    t.index ["team_event_id"], name: "index_team_event_attendances_on_team_event_id"
+    t.index ["user_id"], name: "index_team_event_attendances_on_user_id"
+  end
+
+  create_table "team_event_reviews", force: :cascade do |t|
+    t.bigint "team_event_id", null: false
+    t.bigint "user_id", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["team_event_id"], name: "index_team_event_reviews_on_team_event_id"
+    t.index ["user_id"], name: "index_team_event_reviews_on_user_id"
+  end
+
+  create_table "team_events", force: :cascade do |t|
+    t.bigint "team_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "practice_match_id"
+    t.integer "kind", default: 0, null: false
+    t.string "title", null: false
+    t.date "starts_on", null: false
+    t.time "start_time"
+    t.string "place"
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["practice_match_id"], name: "index_team_events_on_practice_match_id"
+    t.index ["team_id", "starts_on"], name: "index_team_events_on_team_id_and_starts_on"
+    t.index ["team_id"], name: "index_team_events_on_team_id"
+    t.index ["user_id"], name: "index_team_events_on_user_id"
+  end
+
+  create_table "team_memberships", force: :cascade do |t|
+    t.bigint "team_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "role", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "events_seen_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "announcements_seen_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.index ["team_id", "user_id"], name: "index_team_memberships_on_team_id_and_user_id", unique: true
+    t.index ["team_id"], name: "index_team_memberships_on_team_id"
+    t.index ["user_id"], name: "index_team_memberships_on_user_id"
+  end
+
+  create_table "teams", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "sport"
+    t.string "location"
+    t.text "introduction"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "user_practice_matches", force: :cascade do |t|
     t.bigint "user_id"
     t.bigint "practice_match_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "team_id"
     t.index ["practice_match_id"], name: "index_user_practice_matches_on_practice_match_id"
+    t.index ["team_id"], name: "index_user_practice_matches_on_team_id"
     t.index ["user_id"], name: "index_user_practice_matches_on_user_id"
   end
 
@@ -282,6 +372,8 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_01_082403) do
   add_foreign_key "chat_room_users", "chat_rooms"
   add_foreign_key "chat_room_users", "users"
   add_foreign_key "chat_rooms", "practice_matches"
+  add_foreign_key "chat_rooms", "teams"
+  add_foreign_key "diaries", "teams"
   add_foreign_key "diaries", "users"
   add_foreign_key "diary_likes", "diaries"
   add_foreign_key "diary_likes", "users"
@@ -293,8 +385,12 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_01_082403) do
   add_foreign_key "likes", "users", column: "liked_user_id"
   add_foreign_key "notifications", "diaries"
   add_foreign_key "notifications", "practice_matches"
+  add_foreign_key "notifications", "team_announcements"
+  add_foreign_key "notifications", "team_events"
+  add_foreign_key "notifications", "teams"
   add_foreign_key "notifications", "users", column: "visited_id"
   add_foreign_key "notifications", "users", column: "visitor_id"
+  add_foreign_key "practice_matches", "teams"
   add_foreign_key "practice_matches", "users"
   add_foreign_key "practice_matches_cities", "city_tags"
   add_foreign_key "practice_matches_cities", "practice_matches"
@@ -306,7 +402,20 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_01_082403) do
   add_foreign_key "profile_sports", "sports_tags"
   add_foreign_key "reposts", "diaries"
   add_foreign_key "reposts", "users"
+  add_foreign_key "team_announcements", "team_events", on_delete: :nullify
+  add_foreign_key "team_announcements", "teams"
+  add_foreign_key "team_announcements", "users"
+  add_foreign_key "team_event_attendances", "team_events"
+  add_foreign_key "team_event_attendances", "users"
+  add_foreign_key "team_event_reviews", "team_events"
+  add_foreign_key "team_event_reviews", "users"
+  add_foreign_key "team_events", "practice_matches"
+  add_foreign_key "team_events", "teams"
+  add_foreign_key "team_events", "users"
+  add_foreign_key "team_memberships", "teams"
+  add_foreign_key "team_memberships", "users"
   add_foreign_key "user_practice_matches", "practice_matches"
+  add_foreign_key "user_practice_matches", "teams"
   add_foreign_key "user_practice_matches", "users"
   add_foreign_key "workout_todos", "users"
 end

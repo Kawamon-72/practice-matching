@@ -1,0 +1,19 @@
+<% content_for :title, "投稿｜#{@team.name}" %>
+
+<main class="pm-page">
+  <div class="pm-team-wide">
+    <%= render "teams/head", current: :posts %>
+    <div class="pm-block-head">
+      <p class="pm-sub mb-0">チームの活動の様子です。<%= @membership&.active? ? "公開の投稿はほかのチームや個人も見られ、みんなの日記にも流れます。非公開の投稿はメンバーだけが見られます。" : "公開されている投稿だけが表示されます。" %></p>
+      <% if @team.staff?(current_user) %><%= link_to "＋ 活動を投稿", new_team_post_path(@team), class: "btn btn-primary btn-sm" %><% end %>
+    </div>
+    <% if @page.items.any? %>
+      <div class="pm-feed mt-3"><%= render "diaries/feed", page: @page %></div>
+    <% else %>
+      <div class="pm-empty mt-3">
+        <p>まだ投稿はありません。<%= "練習や試合の様子を写真・動画つきで投稿してみましょう。" if @team.staff?(current_user) %></p>
+        <% if @team.staff?(current_user) %><%= link_to "活動を投稿", new_team_post_path(@team), class: "btn btn-primary" %><% end %>
+      </div>
+    <% end %>
+  </div>
+</main>
