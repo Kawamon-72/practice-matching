@@ -72,38 +72,40 @@
 
     pmMaps.ready(() => {
       const has = lat.value && lng.value;
-      const center = has ? { lat: +lat.value, lng: +lng.value } : { lat: 35.681236, lng: 139.767125 };
-      const map = new google.maps.Map(el, { center, zoom: has ? 16 : 11, mapTypeControl: false, streetViewControl: false });
-      const marker = new google.maps.Marker({ map, draggable: true, position: has ? center : null });
-      const geocoder = new google.maps.Geocoder();
-
-      const setPin = (pos, text) => {
-        marker.setPosition(pos);
-        lat.value = typeof pos.lat === "function" ? pos.lat() : pos.lat;
-        lng.value = typeof pos.lng === "function" ? pos.lng() : pos.lng;
-        if (text !== undefined) addr.value = text;
+      const map = pmMaps.create(el, has ? [+lat.value, +lng.value] : [35.681236, 139.767125], has ? 16 : 11);
+      let marker = null;
+      const setPin = (p, label) => {
+        if (!marker) {
+          marker = L.marker(p, { draggable: true }).addTo(map);
+          marker.on("dragend", () => { setPin(marker.getLatLng()); status.textContent = "ピンを動かしました。この位置で保存します。"; });
+        } else {
+          marker.setLatLng(p);
+        }
+        const ll = L.latLng(p);
+        lat.value = ll.lat.toFixed(6);
+        lng.value = ll.lng.toFixed(6);
+        if (label !== undefined) addr.value = label;
       };
-      marker.addListener("dragend", () => { setPin(marker.getPosition()); status.textContent = "ピンの位置を保存します。"; });
-      map.addListener("click", (e) => { setPin(e.latLng); status.textContent = "押した場所にピンを動かしました。"; });
+      if (has) setPin([+lat.value, +lng.value]);
+      map.on("click", (e) => { setPin(e.latlng); status.textContent = "押した場所にピンを立てました。この位置で保存します。"; });
 
-      const search = () => {
+      let seq = 0;
+      const search = async () => {
         const [place, pref, city] = fields.map((f) => f?.value.trim() || "");
-        const query = [pref, city, place].filter(Boolean).join(" ");
         if (!place && !city) { status.textContent = "会場名か市区町村を入れてください。"; return; }
+        const mine = ++seq;
         status.textContent = "場所を探しています…";
-        geocoder.geocode({ address: query, region: "jp" }, (results, st) => {
-          if (st === "OK" && results[0]) {
-            const loc = results[0].geometry.location;
-            setPin(loc, results[0].formatted_address.replace(/^日本、(〒\d{3}-\d{4} )?/, ""));
-            map.setCenter(loc); map.setZoom(16);
-            status.textContent = `「${query}」の場所にピンを立てました。ずれていたらピンを動かしてください。`;
-          } else {
-            status.textContent = st === "ZERO_RESULTS" ? "場所が見つかりませんでした。地図を押してピンを立ててください。" : "場所を探せませんでした（" + st + "）。地図を押してピンを立ててください。";
-          }
-        });
+        // 会場名つき → 会場名だけ → 市区町村 の順に探す
+        const hit = await pmMaps.geocode([[pref, city, place].filter(Boolean).join(" "), place && `${place} ${pref}`.trim(), place, [pref, city].filter(Boolean).join("")]);
+        if (mine !== seq) return; // 新しい検索が始まっていたら捨てる
+        if (!hit) { status.textContent = "場所が見つかりませんでした。地図を押してピンを立ててください。"; return; }
+        setPin([hit.lat, hit.lng], pmMaps.tidy(hit.label));
+        map.setView([hit.lat, hit.lng], hit.query === [pref, city].filter(Boolean).join("") ? 14 : 16);
+        status.textContent = hit.query === [pref, city].filter(Boolean).join("")
+          ? `会場は見つからなかったので「${hit.query}」の中心にピンを立てました。会場の場所までピンを動かしてください。`
+          : `「${hit.query}」の場所にピンを立てました。ずれていたらピンを動かしてください。`;
       };
       $("pm-map-search").addEventListener("click", search);
-      // 会場名などを変えたら自動で探す（まだピンを自分で動かしていないとき）
       fields.forEach((f) => f?.addEventListener("change", search));
     });
   })();

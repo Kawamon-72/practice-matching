@@ -1,34 +1,63 @@
-<%# Google マップの読み込み（画面を移動しても1回だけ読み込む）。
-    pmMaps.ready(fn) で、読み込み後に fn を実行する。キーが無効なときは地図の場所に案内を出す %>
+<%# 地図の読み込み（OpenStreetMap＋Leaflet。無料・APIキー不要）。画面を移動しても1回だけ読み込む。
+    pmMaps.ready(fn) で読み込み後に fn を実行。pmMaps.create(el, center, zoom) で地図を作る。
+    pmMaps.geocode(候補の配列) で場所を探す（OpenStreetMap → 国土地理院の住所検索の順） %>
 <script>
   if (!window.pmMaps) {
     window.pmMaps = {
-      key: "<%= j ENV['API_KEY'].to_s %>",
       queue: [],
-      failed: false,
       ready(fn) {
-        if (this.failed) return this.showError();
-        if (window.google?.maps?.Map) return fn();
+        if (window.L?.map) return fn();
         this.queue.push(fn);
         if (this.loading) return;
-        if (!this.key) { this.failed = true; return this.showError(); }
         this.loading = true;
+        const css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+        document.head.appendChild(css);
         const s = document.createElement("script");
-        s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(this.key)}&language=ja&region=JP&callback=pmMapsLoaded&loading=async`;
-        s.async = true;
-        s.onerror = () => { this.failed = true; this.showError(); };
+        s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        s.onload = () => { const q = this.queue; this.queue = []; q.forEach((f) => f()); };
+        s.onerror = () => this.showError();
         document.head.appendChild(s);
+      },
+      create(el, center, zoom) {
+        const map = L.map(el, { scrollWheelZoom: false }).setView(center, zoom);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+        }).addTo(map);
+        return map;
+      },
+      // 候補の文字列を順に試し、最初に見つかった場所を返す { lat, lng, label, source }
+      async geocode(queries) {
+        for (const q of queries.filter(Boolean)) {
+          try {
+            const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=jp&accept-language=ja&q=${encodeURIComponent(q)}`);
+            const j = await r.json();
+            if (j[0]) return { lat: +j[0].lat, lng: +j[0].lon, label: j[0].display_name, query: q, exact: true };
+          } catch (_) {}
+        }
+        // 施設名で見つからないときは、国土地理院の住所検索（住所・地名に強い）
+        for (const q of queries.filter(Boolean)) {
+          try {
+            const r = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`);
+            const j = await r.json();
+            if (j[0]) return { lat: j[0].geometry.coordinates[1], lng: j[0].geometry.coordinates[0], label: j[0].properties.title, query: q, exact: false };
+          } catch (_) {}
+        }
+        return null;
+      },
+      // OpenStreetMap の住所（「砧公園野球場, 砧公園, ..., 世田谷区, 東京都, 157-0075, 日本」）を日本の順に並べ替える
+      tidy(label) {
+        if (!label.includes(",")) return label;
+        return label.split(",").map((s) => s.trim()).filter((s) => s && s !== "日本" && !/^\d{3}-?\d{4}$/.test(s)).reverse().join(" ");
       },
       showError() {
         document.querySelectorAll(".pm-map").forEach((el) => {
           el.classList.add("is-error");
-          el.innerHTML = '<p><i class="fas fa-map-marked-alt"></i><br>地図を表示できませんでした。<br><small>Google マップの API キーを確認してください。</small></p>';
+          el.innerHTML = '<p><i class="fas fa-map-marked-alt"></i><br>地図を読み込めませんでした。<br><small>通信環境を確認して、もう一度開いてください。</small></p>';
         });
-        document.querySelectorAll("[data-map-status]").forEach((el) => (el.textContent = ""));
       }
     };
-    window.pmMapsLoaded = () => { const q = pmMaps.queue; pmMaps.queue = []; q.forEach((fn) => fn()); };
-    // キーが無効・制限されているときに Google から呼ばれる
-    window.gm_authFailure = () => { pmMaps.failed = true; pmMaps.showError(); };
   }
 </script>
