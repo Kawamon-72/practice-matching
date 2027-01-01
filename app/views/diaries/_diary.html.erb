@@ -5,7 +5,10 @@
 <% own = diary.editable_by?(current_user) %>
 <% author_path = team ? team_path(team) : (author.id == current_user.id ? profile_path : user_path(author, from: "diaries")) %>
 <% media = diary.media.to_a %>
-<article class="pm-post is-clickable" data-href="<%= diary_path(diary) %>">
+<%# 日記の一覧（みんな／自分）から開いたときは、詳細画面の「戻る」でその一覧に戻す %>
+<% from = ({ "index" => "diaries", "mine" => "mine" }[action_name] if controller_name == "diaries") %>
+<% show_path = diary_path(diary, from: from) %>
+<article class="pm-post is-clickable" data-href="<%= show_path %>">
   <% if reposted_by %>
     <p class="pm-post-repost"><i class="fas fa-retweet"></i>
       <%= reposted_by.id == current_user.id ? "あなた" : link_to(reposted_by.display_name, user_path(reposted_by, from: "diaries")) %>がリポストしました
@@ -17,7 +20,7 @@
     <div class="pm-post-who">
       <%= link_to (team ? team.name : author.display_name), author_path, class: "pm-post-name" %>
       <span class="pm-post-meta">
-        <%= link_to diary_path(diary), class: "pm-post-date" do %><%= l(diary.practiced_on, format: :short) %>（<%= PracticeMatchesHelper::WDAYS[diary.practiced_on.wday] %>）の<%= team ? "活動" : "練習" %><% end %>
+        <%= link_to show_path, class: "pm-post-date" do %><%= l(diary.practiced_on, format: :short) %>（<%= PracticeMatchesHelper::WDAYS[diary.practiced_on.wday] %>）の<%= team ? "活動" : "練習" %><% end %>
         <% if team %>
           <span class="pm-kind is-team"><i class="fas fa-users"></i> チーム</span>
         <% else %>
@@ -33,7 +36,7 @@
   </header>
 
   <div class="pm-post-body">
-    <p class="pm-post-text"><%= truncate(diary.content, length: 240, omission: "…") %><% if diary.content.length > 240 %> <%= link_to "続きを読む", diary_path(diary), class: "pm-more" %><% end %></p>
+    <p class="pm-post-text"><%= truncate(diary.content, length: 240, omission: "…") %><% if diary.content.length > 240 %> <%= link_to "続きを読む", show_path, class: "pm-more" %><% end %></p>
     <% if diary.reflection.present? %>
       <div class="pm-post-note"><span>反省点</span><%= truncate(diary.reflection, length: 160) %></div>
     <% end %>
@@ -50,10 +53,10 @@
           <% if m.video? %>
             <%= diary_media_tag(m) %>
           <% else %>
-            <%= link_to diary_path(diary), tabindex: -1 do %><%= diary_media_tag(m) %><% end %>
+            <%= link_to show_path, tabindex: -1 do %><%= diary_media_tag(m) %><% end %>
           <% end %>
           <% if i == 3 && media.size > 4 %>
-            <%= link_to "+#{media.size - 4}", diary_path(diary), class: "pm-post-more", aria: { label: "ほか#{media.size - 4}件を見る" } %>
+            <%= link_to "+#{media.size - 4}", show_path, class: "pm-post-more", aria: { label: "ほか#{media.size - 4}件を見る" } %>
           <% end %>
         </div>
       <% end %>

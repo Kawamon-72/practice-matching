@@ -2,7 +2,8 @@ class PracticeMatchesController < ApplicationController
   before_action :set_practice_match, only: %i[ show edit update destroy ]
   before_action :require_login, only: [:create, :update, :destroy]
   before_action :ensure_owner, only: %i[ edit update destroy ]
-  skip_before_action :require_login, only: %i[index]
+  # 募集の一覧と詳細は、SNSから来た人もログインなしで見られる
+  skip_before_action :require_login, only: %i[index show]
   # GET /practice_matches or /practice_matches.json
   def index
     @q = PracticeMatch.ransack(params[:q])
@@ -102,7 +103,7 @@ class PracticeMatchesController < ApplicationController
 
     # Only allow a list of trusted parameters through.コメント ストパラフォームのやつも作成？
     def practice_match_params
-      permitted = params.require(:practice_match).permit(:schedule, :place, :remarks, :prefecture_tag_name, :city_tag_name, :team_id)
+      permitted = params.require(:practice_match).permit(:schedule, :place, :remarks, :prefecture_tag_name, :city_tag_name, :team_id, :latitude, :longitude, :address)
       # チームで募集できるのは、そのチームの管理者・監督だけ
       permitted[:team_id] = nil if permitted[:team_id].present? && !current_user.staff_teams.exists?(id: permitted[:team_id])
       permitted

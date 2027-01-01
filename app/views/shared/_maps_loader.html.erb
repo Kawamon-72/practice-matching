@@ -1,0 +1,34 @@
+<%# Google マップの読み込み（画面を移動しても1回だけ読み込む）。
+    pmMaps.ready(fn) で、読み込み後に fn を実行する。キーが無効なときは地図の場所に案内を出す %>
+<script>
+  if (!window.pmMaps) {
+    window.pmMaps = {
+      key: "<%= j ENV['API_KEY'].to_s %>",
+      queue: [],
+      failed: false,
+      ready(fn) {
+        if (this.failed) return this.showError();
+        if (window.google?.maps?.Map) return fn();
+        this.queue.push(fn);
+        if (this.loading) return;
+        if (!this.key) { this.failed = true; return this.showError(); }
+        this.loading = true;
+        const s = document.createElement("script");
+        s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(this.key)}&language=ja&region=JP&callback=pmMapsLoaded&loading=async`;
+        s.async = true;
+        s.onerror = () => { this.failed = true; this.showError(); };
+        document.head.appendChild(s);
+      },
+      showError() {
+        document.querySelectorAll(".pm-map").forEach((el) => {
+          el.classList.add("is-error");
+          el.innerHTML = '<p><i class="fas fa-map-marked-alt"></i><br>地図を表示できませんでした。<br><small>Google マップの API キーを確認してください。</small></p>';
+        });
+        document.querySelectorAll("[data-map-status]").forEach((el) => (el.textContent = ""));
+      }
+    };
+    window.pmMapsLoaded = () => { const q = pmMaps.queue; pmMaps.queue = []; q.forEach((fn) => fn()); };
+    // キーが無効・制限されているときに Google から呼ばれる
+    window.gm_authFailure = () => { pmMaps.failed = true; pmMaps.showError(); };
+  }
+</script>

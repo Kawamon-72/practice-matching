@@ -1,0 +1,54 @@
+<%# locals: url, text — SNSでシェア（X・Facebook・Threads・LINEは投稿画面を開く／Instagramは共有メニューかリンクのコピー） %>
+<% links = share_links(url: url, text: text) %>
+<div class="pm-share" data-share-url="<%= url %>" data-share-text="<%= text %>">
+  <span class="pm-share-label">シェア</span>
+  <div class="pm-share-buttons">
+    <%= link_to links[:x], target: "_blank", rel: "noopener", class: "pm-share-btn is-x", aria: { label: "X（旧Twitter）でシェア" } do %>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>X</span>
+    <% end %>
+    <%= link_to links[:facebook], target: "_blank", rel: "noopener", class: "pm-share-btn is-facebook", aria: { label: "Facebookでシェア" } do %>
+      <i class="fab fa-facebook-f" aria-hidden="true"></i><span>Facebook</span>
+    <% end %>
+    <%= link_to links[:threads], target: "_blank", rel: "noopener", class: "pm-share-btn is-threads", aria: { label: "Threadsでシェア" } do %>
+      <i class="fas fa-at" aria-hidden="true"></i><span>Threads</span>
+    <% end %>
+    <button type="button" class="pm-share-btn is-instagram" data-share-native aria-label="Instagramなどのアプリでシェア">
+      <i class="fab fa-instagram" aria-hidden="true"></i><span>Instagram</span>
+    </button>
+    <%= link_to links[:line], target: "_blank", rel: "noopener", class: "pm-share-btn is-line", aria: { label: "LINEで送る" } do %>
+      <i class="fab fa-line" aria-hidden="true"></i><span>LINE</span>
+    <% end %>
+    <button type="button" class="pm-share-btn is-copy" data-share-copy aria-label="リンクをコピー">
+      <i class="fas fa-link" aria-hidden="true"></i><span>コピー</span>
+    </button>
+  </div>
+  <p class="pm-share-note" role="status" aria-live="polite"></p>
+</div>
+
+<script>
+  if (!window.pmShare) {
+    window.pmShare = true;
+    const copy = async (box, msg) => {
+      const note = box.querySelector(".pm-share-note");
+      try {
+        await navigator.clipboard.writeText(`${box.dataset.shareText}\n${box.dataset.shareUrl}`);
+        note.textContent = msg;
+      } catch (_) {
+        note.textContent = "コピーできませんでした。このページのURLを手動でコピーしてください。";
+      }
+    };
+    document.addEventListener("click", async (e) => {
+      const box = e.target.closest(".pm-share");
+      if (!box) return;
+      if (e.target.closest("[data-share-copy]")) return copy(box, "文章とリンクをコピーしました。");
+      if (e.target.closest("[data-share-native]")) {
+        // スマホでは共有メニュー（Instagram・ストーリーズなどを選べる）を開く。PCではコピーする
+        if (navigator.share) {
+          try { await navigator.share({ title: document.title, text: box.dataset.shareText, url: box.dataset.shareUrl }); } catch (_) {}
+        } else {
+          copy(box, "文章とリンクをコピーしました。Instagram の投稿・ストーリーズ・プロフィールに貼り付けてください（Instagram はブラウザから直接投稿できません）。");
+        }
+      }
+    });
+  }
+</script>

@@ -1188,3 +1188,34 @@ fieldset { min-width: 0; }
 /* タブが少ないとき（メンバー以外が見るチームのページ）は左に寄せる */
 .pm-team-tabs:not(:has(> :nth-child(4))) { justify-content: flex-start; gap: 8px; }
 .pm-react:not(:has(*)) { display: none; }
+/* 地図 */
+.pm-map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.pm-map-tools .pm-hint { margin: 0; flex: 1 1 240px; }
+.pm-map.is-error { display: grid; place-items: center; text-align: center; color: var(--ink-soft); font-weight: 700; padding: 16px; }
+.pm-map.is-error i { font-size: 1.8rem; margin-bottom: 6px; }
+
+/* ---------- SNSシェア ---------- */
+.pm-share { margin: 16px 0; display: grid; gap: 8px; }
+.pm-share-label { font-size: 0.85rem; font-weight: 900; }
+.pm-share-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.pm-share-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border-radius: 999px; font-weight: 800; font-size: 0.85rem; text-decoration: none;
+  border: 2px solid transparent; color: var(--white); cursor: pointer; line-height: 1.4;
+}
+.pm-share-btn svg { width: 14px; height: 14px; }
+.pm-share-btn:hover { filter: brightness(1.1); color: var(--white); }
+.pm-share-btn.is-x { background: #000; }
+.pm-share-btn.is-facebook { background: #1877f2; }
+.pm-share-btn.is-threads { background: #101010; }
+.pm-share-btn.is-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+.pm-share-btn.is-line { background: #06c755; }
+.pm-share-btn.is-copy { background: var(--white); color: var(--ink); border-color: var(--ink); }
+.pm-share-btn.is-copy:hover { color: var(--ink); background: var(--field); }
+.pm-share-note { margin: 0; font-size: 0.82rem; color: var(--turf); font-weight: 700; }
+.pm-share-note:empty { display: none; }
+.pm-react-login { margin-left: auto; font-weight: 800; font-size: 0.85rem; }
+.pm-guest-cta { margin-top: 20px; padding: 16px; border-radius: var(--radius-m); background: #fffaf0; border: 2px solid var(--signal); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pm-guest-cta p { margin: 0; flex: 1 1 100%; font-weight: 700; }
+.pm-react:has(.pm-react-login) { flex-wrap: wrap; row-gap: 6px; }
+.pm-react:has(.pm-react-login) .pm-react-count, .pm-react-login { white-space: nowrap; }

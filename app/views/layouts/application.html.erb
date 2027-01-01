@@ -9,6 +9,12 @@
     <%= csp_meta_tag %>
 
     <%= yield :head %>
+    <% unless content_for?(:head) %>
+      <meta property="og:site_name" content="Practice Matching">
+      <meta property="og:title" content="<%= content_for(:title) || "Practice Matching" %>">
+      <meta property="og:description" content="練習試合の相手探しと、練習日記・チームの予定管理ができるアプリです。">
+      <meta property="og:image" content="<%= request.base_url %>/icon.png">
+    <% end %>
     <%# チェック・いいねなどで同じ画面に戻るとき、スクロール位置を保つ %>
     <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
     <script>
