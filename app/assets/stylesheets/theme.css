@@ -1219,3 +1219,10 @@ fieldset { min-width: 0; }
 .pm-guest-cta p { margin: 0; flex: 1 1 100%; font-weight: 700; }
 .pm-react:has(.pm-react-login) { flex-wrap: wrap; row-gap: 6px; }
 .pm-react:has(.pm-react-login) .pm-react-count, .pm-react-login { white-space: nowrap; }
+/* 地図（Leaflet）がヘッダーや下部メニューの上に重ならないようにする */
+.pm-map { position: relative; z-index: 0; isolation: isolate; overflow: hidden; }
+.pm-map .leaflet-control-attribution { font-size: 0.65rem; }
+/* スマホでは、送信ボタンを下の段に全幅で出す（文字が切れないように） */
+@media (max-width: 575px) {
+  .pm-form-actions .btn-lg-wide { flex: 1 1 100%; order: -1; padding-left: 0.8rem; padding-right: 0.8rem; }
+}

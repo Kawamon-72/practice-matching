@@ -111,17 +111,18 @@
   (() => {
     const el = document.getElementById("map");
     if (!el || el.classList.contains("is-error")) return;
-    pmMaps.ready(() => {
-      const show = (pos) => {
-        const map = new google.maps.Map(el, { center: pos, zoom: 16, mapTypeControl: false, streetViewControl: false });
-        new google.maps.Marker({ map, position: pos, title: el.dataset.title });
+    pmMaps.ready(async () => {
+      const show = (p) => {
+        const map = pmMaps.create(el, p, 16);
+        const m = L.marker(p).addTo(map);
+        if (el.dataset.title) m.bindPopup(el.dataset.title);
       };
-      if (el.dataset.lat && el.dataset.lng) return show({ lat: +el.dataset.lat, lng: +el.dataset.lng });
+      if (el.dataset.lat && el.dataset.lng) return show([+el.dataset.lat, +el.dataset.lng]);
       // 位置が保存されていない募集は、会場名から探して表示する
-      new google.maps.Geocoder().geocode({ address: el.dataset.query, region: "jp" }, (results, st) => {
-        if (st === "OK" && results[0]) show(results[0].geometry.location);
-        else el.outerHTML = '<div class="pm-map is-error"><p>地図で場所が見つかりませんでした。<br><small>下の「Google マップで開く」から確認してください。</small></p></div>';
-      });
+      const q = el.dataset.query;
+      const hit = await pmMaps.geocode([q, el.dataset.title]);
+      if (hit) show([hit.lat, hit.lng]);
+      else el.outerHTML = '<div class="pm-map is-error"><p>地図で場所が見つかりませんでした。<br><small>下の「Google マップで開く」から確認してください。</small></p></div>';
     });
   })();
 </script>
