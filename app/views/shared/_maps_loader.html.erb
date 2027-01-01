@@ -21,7 +21,8 @@
         document.head.appendChild(s);
       },
       create(el, center, zoom) {
-        const map = L.map(el, { scrollWheelZoom: false }).setView(center, zoom);
+        // マウスのホイールで拡大・縮小、スマホは2本指で拡大・縮小（ピンチ）、ドラッグで移動
+        const map = L.map(el, { scrollWheelZoom: true, touchZoom: true, doubleClickZoom: true, dragging: true, tap: true }).setView(center, zoom);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
