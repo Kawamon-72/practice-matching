@@ -11,6 +11,20 @@
     <%= yield :head %>
     <%# チェック・いいねなどで同じ画面に戻るとき、スクロール位置を保つ %>
     <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+    <script>
+      // 日記カードのどこを押しても詳細へ（リンク・ボタン・動画など操作できる部分は除く）
+      if (!window.pmCardLinks) {
+        window.pmCardLinks = true;
+        document.addEventListener("click", (e) => {
+          const card = e.target.closest("[data-href].is-clickable");
+          if (!card || e.defaultPrevented || e.button !== 0) return;
+          if (e.target.closest("a, button, input, label, select, textarea, video, form, summary")) return;
+          if (window.getSelection()?.toString()) return; // 文字を選んでいるときは移動しない
+          if (e.metaKey || e.ctrlKey) { window.open(card.dataset.href, "_blank"); return; }
+          window.Turbo ? Turbo.visit(card.dataset.href) : (location.href = card.dataset.href);
+        });
+      }
+    </script>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">

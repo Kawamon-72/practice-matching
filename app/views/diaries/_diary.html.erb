@@ -4,7 +4,7 @@
 <% own = diary.user_id == current_user.id %>
 <% author_path = own ? profile_path : user_path(author) %>
 <% media = diary.media.to_a %>
-<article class="pm-post">
+<article class="pm-post is-clickable" data-href="<%= diary_path(diary) %>">
   <% if reposted_by %>
     <p class="pm-post-repost"><i class="fas fa-retweet"></i>
       <%= reposted_by.id == current_user.id ? "あなた" : link_to(reposted_by.display_name, user_path(reposted_by)) %>がリポストしました
