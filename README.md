@@ -62,7 +62,7 @@ RUNTEQ 卒業制作。
 
 | 分類 | 使用しているもの |
 |---|---|
-| バックエンド | Ruby 3.2.3 / Ruby on Rails 8.0 |
+| バックエンド | Ruby 4.1.0 / Ruby on Rails 8.1 |
 | データベース | PostgreSQL 16 |
 | フロントエンド | Hotwire（Turbo）/ JavaScript（esbuild）/ Bootstrap 5 ＋ 独自CSS |
 | ログイン | Sorcery（メール・パスワード、Google ログイン、パスワード再設定） |
