@@ -71,7 +71,7 @@
       <div class="pm-diary-full-react"><%= render "reactions", diary: @diary %></div>
 
       <% if shareable %>
-        <%= render "shared/share", url: diary_url(@diary), text: "#{who}の#{team ? '活動' : '練習日記'}：#{@diary.content.squish.truncate(60)} #PracticeMatching" %>
+        <%= render "shared/share", url: diary_url(@diary), share_text: "#{who}の#{team ? '活動' : '日記'}：#{@diary.content.squish.truncate(60)} #PracticeMatching" %>
       <% elsif own %>
         <p class="pm-hint mt-3"><i class="fas fa-lock"></i> 非公開<%= "・鍵アカウント" if !team && @diary.user.locked? %>のため、SNSにはシェアできません。</p>
       <% end %>

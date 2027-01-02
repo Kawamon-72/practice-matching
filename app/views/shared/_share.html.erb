@@ -1,6 +1,6 @@
-<%# locals: url, text — SNSでシェア（X・Facebook・Threads・LINEは投稿画面を開く／Instagramは共有メニューかリンクのコピー） %>
-<% links = share_links(url: url, text: text) %>
-<div class="pm-share" data-share-url="<%= url %>" data-share-text="<%= text %>">
+<%# locals: url, share_text — SNSでシェア（X・Facebook・Threads・LINEは投稿画面を開く／Instagramは共有メニューかリンクのコピー） %>
+<% links = share_links(url: url, text: share_text) %>
+<div class="pm-share" data-share-url="<%= url %>" data-share-text="<%= share_text %>">
   <span class="pm-share-label">シェア</span>
   <div class="pm-share-buttons">
     <%= link_to links[:x], target: "_blank", rel: "noopener", class: "pm-share-btn is-x", aria: { label: "X（旧Twitter）でシェア" } do %>
