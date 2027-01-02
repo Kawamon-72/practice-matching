@@ -1,6 +1,5 @@
 class PracticeMatchesController < ApplicationController
   before_action :set_practice_match, only: %i[ show edit update destroy ]
-  before_action :require_login, only: [:create, :update, :destroy]
   before_action :ensure_owner, only: %i[ edit update destroy ]
   # 募集の一覧と詳細は、SNSから来た人もログインなしで見られる
   skip_before_action :require_login, only: %i[index show]

@@ -8,6 +8,9 @@ ja:
       diary: 日記
       goal: 目標
       workout_todo: ToDo
+    errors:
+      messages:
+        record_invalid: "入力内容に誤りがあります: %{errors}"
     attributes:
       user:
         email: メールアドレス

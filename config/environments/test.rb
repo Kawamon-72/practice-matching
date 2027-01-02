@@ -8,6 +8,9 @@ require "active_support/core_ext/integer/time"
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
+  # application.rb で本番のホスト名を許可リストに入れているため、テストではすべてのホストを許可する
+  config.hosts.clear
+
   # While tests run files are not watched, reloading is not necessary.
   config.enable_reloading = false
 
